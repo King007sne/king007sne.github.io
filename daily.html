@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Flotation problem of the day</title>
+<meta name="claude:search" content="A daily calculation problem on froth flotation and mineral processing for chemical engineering and metallurgy students and mine teams, at three levels. People answer with a number or a calculation, get hints and a typeset worked solution, then move sliders to see what changes the answer. A progress section shows scores by topic, common mistakes, a calendar and a trend. Peach and plum page with an animated flotation tank. Also an exam practice quiz or tutorial starter.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1c1420);--ink:light-dark(#2a1730,#f5e9ee);--mute:light-dark(#6a5670,#bda9bf);--hero:light-dark(#f2b594,#5b2b2a);--band:light-dark(#fbe6db,#2b1c30);--line:light-dark(#e2d3dc,#46344b);--c1:light-dark(#c2501f,#e0703a);--c2:light-dark(#5347b8,#8a7dea);--gold:#f0b429;--btn:light-dark(#2a1730,#f5e9ee);--btnt:light-dark(#fff,#2a1730)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Archivo,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(30px,4vw,60px) max(5vw,16px)}.band>*{max-width:1240px;margin-inline:auto}.tint{background:var(--band)}
+h1,h2{font-stretch:118%;font-weight:750;line-height:1.05;margin:0;text-wrap:balance}h1{font-size:clamp(30px,3.6vw,46px)}h2{font-size:clamp(25px,2.6vw,34px)}h3{font-size:19px;line-height:1.25;margin:0 0 6px}
+p{margin:10px 0;max-width:66ch}a{color:inherit}sup,sub{line-height:0}
+button,input,select{font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--mute);border-radius:8px;min-height:46px;padding:7px 16px}button{cursor:pointer;font-weight:600}button:hover{border-color:var(--ink)}button:disabled{opacity:.5;cursor:default}.go{background:var(--btn);color:var(--btnt);border-color:var(--btn)}
+:focus-visible{outline:3px solid var(--c2);outline-offset:2px}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+#top{background:var(--hero);padding-top:clamp(18px,2.4vw,34px)}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:10px 24px}.head p{margin:6px 0 0}
+#lv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:20px}#lv button{text-align:left;padding:10px 16px;line-height:1.3;background:transparent;border-color:var(--ink)}#lv b{display:block;font-size:20px;font-stretch:112%}#lv span{font-weight:500;font-size:15px}#lv button[aria-pressed=true]{background:var(--btn);color:var(--btnt)}
+.main{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(20px,3vw,44px);margin-top:20px;align-items:start}
+#card{background:var(--bg);border-radius:18px;padding:clamp(18px,2.6vw,36px)}#card .when{color:var(--mute);margin:0 0 4px;font-size:16px}
+#pic{display:block;width:100%;max-width:480px;height:auto;margin:14px 0}#pic text{fill:var(--ink);font:600 14px Archivo,sans-serif}
+#given{display:flex;flex-wrap:wrap;gap:6px 26px;margin:14px 0;padding:0}#given dt{font-size:14px;color:var(--mute)}#given dd{margin:0;font-weight:700}
+#ask{font-size:clamp(19px,1.9vw,23px);line-height:1.35;font-weight:700;margin-top:16px}
+#form{display:flex;flex-wrap:wrap;gap:10px;align-items:center}#form input{flex:1 1 170px;max-width:330px;font-size:20px;font-weight:700}#form output{font-weight:700}
+#choice{display:grid;gap:8px}#choice button{text-align:left}#choice .no{text-decoration:line-through;opacity:.6}#choice .yes,#choice .yes:disabled{opacity:1;background:var(--btn);color:var(--btnt)}
+#say{font-weight:700;font-size:18px;min-height:28px;margin:12px 0}#say.ok::before{content:"✓ "}#hints{margin:0;padding-left:22px}#hints li{margin:6px 0}
+#sol{border-top:3px solid var(--ink);margin-top:18px;padding-top:14px}#sol ol{padding-left:22px;margin:8px 0;font-variant-numeric:tabular-nums}#sol li{margin:6px 0}
+#tank{position:relative;border-radius:10px 10px 34px 34px;background:linear-gradient(#54334f,#2a1730);height:clamp(420px,46vw,560px);border:8px solid #6b3f59;border-top:0;overflow:hidden}
+#tank>svg{position:absolute;inset:0;width:100%;height:100%}#tank button{position:absolute;transform:translate(-50%,-50%);width:15%;max-width:72px;aspect-ratio:1;min-height:0;border-radius:50%;padding:0;font-size:14px;line-height:1.1;color:#2a1730;border:2px solid #fff;background:radial-gradient(circle at 32% 28%,#fff 0 9%,#ffe9dd 12%,#e9b697 95%);transition:top 1s cubic-bezier(.3,1.4,.5,1)}
+#tank button b{display:block;font-size:17px}#tank button.now{width:20%;max-width:92px}#tank button[aria-current=true]{outline:4px solid var(--gold);outline-offset:2px}#tank button i{position:absolute;width:19%;aspect-ratio:1;background:var(--gold);border:1px solid #8a5a00;transform:rotate(20deg)}
+#stat{display:flex;gap:30px;margin:14px 0 0}#stat dt{font-size:15px}#stat dd{margin:0;font-weight:750;font-size:30px;line-height:1.1;font-stretch:112%}
+.two,.three{display:grid;gap:clamp(22px,3.5vw,52px);grid-template-columns:repeat(2,minmax(0,1fr))}.three{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:22px}
+#words dt{font-weight:700}#words dd{margin:0 0 12px}.big{font-size:clamp(20px,2vw,25px);line-height:1.35;font-weight:600}
+details{border-top:1px solid var(--line)}details:last-child{border-bottom:1px solid var(--line)}summary{cursor:pointer;padding:13px 0;font-weight:600}details p{margin:0 0 10px}
+#simlink{font-weight:700}footer{background:#3b2440;color:#fff}footer p{margin:0 auto 8px}[hidden]{display:none!important}
+nav{display:flex;gap:22px;margin-bottom:10px!important;scrollbar-width:none}.scroll{overflow-x:auto}nav a{flex:none;padding:9px 0;font-weight:600;text-decoration:none}nav a:hover{text-decoration:underline}html{scroll-behavior:smooth}
+.katex{font-size:1.12em}.nomath{font-family:Cambria,Georgia,serif;font-style:italic}.eqn{display:block;overflow-x:auto;overflow-y:hidden;padding:7px 2px}.eqn .katex{font-size:1.2em;line-height:2.1}#given dt .katex{font-size:1.1em;color:var(--ink)}#steps li>span:first-child{color:var(--mute)}#steps li,#hints li:last-child{animation:in .5s both}
+#keys{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}#keys button{min-width:46px;padding:4px 10px;min-height:44px;font-weight:500}#pre{min-height:34px;margin:8px 0 0;overflow-x:auto;overflow-y:hidden;padding:4px 0}#pre small{color:var(--mute);font-size:15px}#form.no input{animation:no .35s}
+#sol h3{margin-top:18px}@media(min-width:861px){.main aside{position:sticky;top:18px}}.law{font-size:clamp(17px,1.9vw,22px)}#xs{display:grid;gap:4px}label.r{display:grid;grid-template-columns:1fr auto;font-weight:600;padding-top:8px}label.r input{grid-column:1/-1;width:100%;height:40px;min-height:0;margin:0;padding:0;accent-color:var(--c1);cursor:pointer}label.r output{font-variant-numeric:tabular-nums}
+#xo{font-size:clamp(34px,4.4vw,56px);font-weight:750;font-stretch:112%;line-height:1.1;margin:0;font-variant-numeric:tabular-nums}#xd{color:var(--mute);margin:4px 0 0;min-height:27px}.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}button[aria-pressed=true]{background:var(--btn);color:var(--btnt);border-color:var(--btn)}
+svg.ch{display:block;width:100%;height:290px;overflow:visible}svg.ch text{fill:var(--ink);font-size:13px;font-family:Archivo,sans-serif}svg.ch .m{fill:var(--mute)}svg.ch .g{stroke:var(--line)}
+.inf>div{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) 66px;gap:10px;align-items:center;padding:6px 0}.inf i,.bar i{display:block;height:14px;border-radius:0 4px 4px 0;background:var(--c1);transition:width .4s,margin .4s;min-width:2px}.inf i.n{background:var(--c2);border-radius:4px 0 0 4px}.inf b,.bar b{text-align:right;font-variant-numeric:tabular-nums}.inf .z{background:linear-gradient(var(--mute),var(--mute)) 50% 0/1px 100% no-repeat;padding:4px 0}
+.bar>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 52px 104px;gap:12px;align-items:center;padding:5px 0;border-top:1px solid var(--line)}.bar small{display:block;color:var(--mute);font-size:14px}.bar button{padding:4px 8px;min-height:44px}#mist>div{grid-template-columns:minmax(0,150px) minmax(0,1fr) 52px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 28px;margin:22px 0}.stats dt{color:var(--mute);font-size:15px}.stats dd{margin:0;font-weight:750;font-size:clamp(27px,3vw,40px);line-height:1.1;font-stretch:112%}.sub{color:var(--mute);font-size:15px;margin:2px 0 10px}#pg h3{margin-top:6px}
+#tt{position:fixed;z-index:9;pointer-events:none;background:#3b2440;color:#fff;border-radius:6px;padding:7px 10px;font-size:14px;line-height:1.35;white-space:pre-line;display:none;max-width:240px}
+.run{stroke-dasharray:5 13;animation:run .9s linear infinite}.turn{animation:turn 4s linear infinite}.sink{animation:sink 2.4s linear infinite}@keyframes turn{to{transform:rotate(360deg)}}@keyframes sink{0%{opacity:0}20%{opacity:1}to{transform:translateY(34px);opacity:0}}.grow{transform-box:fill-box;transform-origin:left;animation:grow .9s cubic-bezier(.2,.8,.3,1) both}.up{animation:up 2.4s linear infinite}.trace{stroke-dasharray:1;animation:trace 1.6s ease-out both}.fall{animation:fall 1.1s cubic-bezier(.3,1.3,.6,1) both}.pop{animation:in .4s both}#foam{animation:foam 7s ease-in-out infinite alternate}#say{position:relative}#say i{position:absolute;left:14px;top:12px;width:8px;height:8px;background:var(--gold);animation:fly .9s ease-out both}
+@keyframes run{to{stroke-dashoffset:-18}}@keyframes grow{from{transform:scaleX(0)}}@keyframes up{0%{transform:translateY(5px);opacity:0}15%,85%{opacity:1}to{transform:translateY(-52px);opacity:0}}@keyframes trace{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes fall{from{transform:translateY(-46px)}}@keyframes in{from{opacity:0;transform:translateY(8px)}}@keyframes foam{from{transform:translate(-5px,-3px)}to{transform:translate(5px,3px)}}@keyframes no{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(200deg);opacity:0}}
+@media(max-width:860px){.main,.two,.three{grid-template-columns:minmax(0,1fr)}#lv span{font-size:13px}#lv button{padding:9px 10px}#tank{height:430px}}
+@media(max-width:560px){#lv .s{display:none}#lv b{font-size:15px;font-stretch:100%}#lv button{padding:9px 8px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.inf>div{grid-template-columns:minmax(0,116px) minmax(0,1fr) 58px;font-size:15px}.bar>div{grid-template-columns:minmax(0,1fr) 44px 96px}.bar>div>span:nth-child(2){grid-column:1/-1;grid-row:2}#mist>div{grid-template-columns:minmax(0,1fr) 44px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before{transition:none!important;animation:none!important}}
+</style><link rel="stylesheet" href="site.css"><script src="site.js" defer></script></head><body><!--menu--><a class="skip" href="#content">Skip to the content</a><div class="mc" role="banner"><a class="mc-home" href="index.html"><img src="badge.webp" width="44" height="50" alt=""><b>Mineral Conquest</b></a><nav aria-label="Main"><a href="index.html">Home</a><a href="sim.html">Simulator</a><a href="circuit.html">Optimiser</a><a href="learn.html">Python lessons</a><a href="lab.html">Problem lab</a><a href="daily.html" aria-current=page>Daily problem</a><a href="case.html">Case study</a></nav></div><span id="content" tabindex="-1"></span><!--/menu-->
+<header class="band" id="top">
+<nav class="scroll" aria-label="Sections"><a href="#card">Problem</a><a href="#pg">Progress</a><a href="#session">Run a session</a><a href="#plant">Simulator</a><a class="lab" href="lab.html">Problem lab</a></nav>
+<div class="head"><div><h1>Flotation problem of the day</h1><p>A daily calculation for chemical engineering and metallurgy students, and for the plants they will run.</p></div></div>
+<div id="lv" role="group" aria-label="Level"></div>
+<div class="main"><section id="card" aria-labelledby="ttl"><p class="when" id="when"></p><h2 id="ttl"></h2><p id="story"></p><svg id="pic" viewBox="0 0 340 130" aria-hidden="true"></svg><dl id="given"></dl><p id="ask"></p>
+<form id="form"><input id="ans" type="text" inputmode="decimal" autocomplete="off" aria-labelledby="ask" aria-describedby="pre"><output id="unit"></output><button class="go">Check</button></form><div id="calc"><div id="keys" role="group" aria-label="Calculator keys"></div><p id="pre"></p></div><div id="choice" role="group" aria-labelledby="ask"></div>
+<p id="say" role="status"></p><ol id="hints"></ol>
+<div class="row"><button id="hint"></button><button id="show">Show solution</button><button id="again">Same problem, new numbers</button><button id="more">Try a practice problem</button><button id="back">Back to the daily problem</button></div>
+<div id="sol"><h3>Governing equation</h3><div class="eqn" id="law"></div><h3>Worked solution</h3><ol id="steps"></ol><h3>Why it matters</h3><p id="why"></p><p><a href="#explore"><b>See what changes the answer</b></a></p><p><a class="lab" href="lab.html"><b>Change every figure, see the plant respond and import Excel data in the problem lab</b></a></p></div></section>
+<aside aria-label="Your week"><div id="tank"><svg viewBox="0 0 400 480" preserveAspectRatio="none" aria-hidden="true"><rect width="400" height="118" fill="#c98a5e"/><g id="foam"></g><rect x="196" y="0" width="8" height="410" fill="#d9c3cf"/><rect x="200" y="0" width="4" height="410" fill="#a88a9f"/><rect x="150" y="398" width="100" height="9" rx="4" fill="#a88a9f"/><path d="M160 407h22v32h-22zM189 407h22v32h-22zM218 407h22v32h-22z" fill="#d9c3cf"/></svg><div id="days"></div></div>
+<dl id="stat"><div><dt>Day streak</dt><dd id="st"></dd></div><div><dt>Solved</dt><dd id="sv"></dd></div></dl><p id="tip"></p><div class="row"><button id="older">Earlier week</button><button id="newer">Later week</button><button id="share">Copy my result</button></div></aside></div></header>
+
+<section class="band tint" id="explore" hidden><h2>What changes the answer?</h2><p>Move a slider and the equation is solved again at once. The chart follows whichever input you moved last.</p>
+<div class="two" style="margin-top:20px"><div><div class="eqn law" id="xl"></div><p class="sub" id="xn" style="margin-top:14px"></p><p id="xo"></p><p id="xd"></p><div id="xs"></div><div class="row"><button id="xr">Back to the problem's values</button></div></div>
+<div><h3 id="xt"></h3><svg class="ch" id="xc" role="img"></svg><h3 style="margin-top:26px">How strongly each input acts</h3><p class="sub">Change in the result when an input rises by 1%, at the slider positions above.</p><div class="inf" id="xi"></div><p id="xsay"></p></div></div></section>
+
+<section class="band"><div class="two"><div><h2>Talk about it</h2><p class="big" id="talk"></p></div><div><h2>Terms in this problem</h2><dl id="words" style="margin-top:14px"></dl></div></div></section>
+
+<section class="band" id="pg"><h2>Your progress</h2><p id="psay"></p><dl class="stats" id="pst"></dl>
+<div class="two"><div><h3>Score by topic</h3><p class="sub">Average of your last eight problems in each topic. Right first time scores 100. Each hint or wrong try costs 15, down to 20. Showing the solution scores 0.</p><div class="bar" id="ptop"></div></div>
+<div><h3>Last 12 weeks</h3><p class="sub">Stronger colour means a higher score that day.</p><svg class="ch" id="pcal" style="height:190px" role="img" aria-label="Calendar of days with finished problems"></svg>
+<div id="pmore"><h3 style="margin-top:22px">Where answers go wrong</h3><div class="bar" id="mist"></div><p id="madv"></p></div></div></div>
+<div id="ptr"><h3 style="margin-top:28px">Score trend</h3><p class="sub">Each point averages up to five problems in a row.</p><svg class="ch" id="ptc" style="height:230px" role="img" aria-label="Average score over recent problems"></svg></div>
+<div class="row"><button id="pcsv">Copy my results as CSV</button><button id="pclr">Clear my results</button></div></section>
+
+<section class="band tint" id="session"><h2>Run it in a tutorial or on shift</h2><p>Ten minutes is enough. Everyone gets the same problem on the same day.</p>
+<div class="three"><div><h3>Read, 2 minutes</h3><p>Put the problem on a screen or copy it into a message. Agree the basis, the boundary and the assumptions first.</p></div><div><h3>Solve, 5 minutes</h3><p>Work in pairs. Write down an order-of-magnitude estimate, then calculate and check units.</p></div><div><h3>Talk, 3 minutes</h3><p>Challenge the assumptions, then use the discussion question. On a plant, end with one thing to check this shift.</p></div></div>
+<div class="row"><button class="go" id="copy">Copy this problem</button><button id="copya">Copy with answer</button></div>
+<h3 style="margin-top:30px">Next five days, with answers</h3><p id="planfor"></p><div id="plan"></div></section>
+
+<section class="band" id="plant"><h2>See the whole plant</h2><p>The simulator joins the same equations into a full rougher, scavenger and cleaner circuit, with mass balance, energy and optimisation. Use it to test your answers to the discussion questions.</p><p><a id="simlink" href="circuit.html">Open the flotation circuit simulator</a></p></section>
+<footer class="band"><p>Problem data are invented for teaching and kept within realistic ranges. For decisions on a real plant, use site data and site procedures.</p><p>No sign-in. Your answers and progress stay in this browser and are not sent to anyone.</p></footer>
+<div id="tt" role="status"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script><script src="math.js"></script><script src="model.js"></script><script src="problems.js"></script><script src="draw.js"></script>
+<script>
+{
+const P=Problems,{rich,tex,text}=Maths,still=matchMedia('(prefers-reduced-motion:reduce)'),$=i=>document.getElementById(i),pad=v=>String(v).padStart(2,'0'),iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,at=s=>{const[a,b,c]=s.split('-');return new Date(+a,b-1,+c)},add=(s,k)=>{const d=at(s);d.setDate(d.getDate()+k);return iso(d)},today=()=>iso(new Date()),fmt=(s,o)=>at(s).toLocaleDateString('en-GB',o),FIRST='2026-01-01';
+const S={lv:'foundation',day:today(),draft:'',hint:0,tries:0,rev:false,seed:0,off:0,sec:0,k:[0,0,0],tp:'',tid:''};let D={},L=[],Q,seen=today();
+try{const o=JSON.parse(localStorage.getItem('flotday')||'{}');if(o.D&&typeof o.D==='object')D=o.D;if(Array.isArray(o.L))L=o.L.filter(q=>q&&Object.hasOwn(P.LEVELS,q.lv)&&Object.hasOwn(P.TOPICS,q.tp));if(Object.hasOwn(P.LEVELS,o.lv))S.lv=o.lv}catch{}
+const keep=()=>{try{localStorage.setItem('flotday',JSON.stringify({D,L,lv:S.lv}))}catch{}snap()},snap=()=>self.claude?.hot?.snapshot?.(()=>({...S}));
+const key=(d=S.day,l=S.lv)=>d+'|'+l,rec=()=>S.seed?null:D[key()],solved=()=>S.seed?S.done:!!rec()?.ok;
+
+const{PIC,cl,tip,ticks,chart}=Draw;
+
+const load=()=>{Q=S.seed?P.extra(S.lv,S.seed,S.tp,S.tid):P.daily(S.lv,at(S.day))};
+function open(d,l){Object.assign(S,{day:d,lv:l||S.lv,draft:'',hint:0,tries:0,rev:false,seed:0,done:false,sec:0,k:[0,0,0],tp:'',tid:''});const r=D[key()];if(r)Object.assign(S,{sec:r.s||0,k:Array.isArray(r.k)?r.k:[0,0,0],tries:r.t||0,hint:Math.min(3,r.h||0),rev:!!r.ok||!!r.seen});load();msg('');$('ans').value='';draw();keep()}
+const msg=(t,ok)=>{$('say').textContent=t;$('say').className=ok?'ok':''};
+function draw(){
+  const q=Q,t=today(),ok=solved();
+  $('lv').innerHTML=Object.entries(P.LEVELS).map(([k,v])=>`<button data-l="${k}" aria-pressed="${k===S.lv}"><b>${v.name}</b><span>${v.who}<span class="s"><br>${v.sub}</span></span></button>`).join('');
+  $('when').textContent=S.seed?`Practice, ${P.LEVELS[S.lv].name} level`:(S.day===t?'Today, ':'')+fmt(S.day,{weekday:'long',day:'numeric',month:'long'});
+  const qk=[S.lv,S.day,S.seed].join(),fin=ok||S.rev;
+  if(drawn!==qk){drawn=qk;$('ttl').textContent=q.title;for(const k of['story','ask','talk','why'])$(k).innerHTML=rich(q[k]);$('pic').innerHTML=PIC[q.pic[0]](...q.pic.slice(1));$('law').innerHTML=tex(q.law,1);$('steps').innerHTML='';$('hints').innerHTML='';
+  $('given').innerHTML=q.given.map(g=>`<div><dt>${g[0]}${g[2]?', '+tex(g[2]):''}</dt><dd>${rich(g[1])}</dd></div>`).join('');$('words').innerHTML=q.words.map(w=>`<dt>${P.SYMBOL[w]?tex(P.SYMBOL[w]):w[0].toUpperCase()+w.slice(1)}</dt><dd>${rich(P.WORDS[w])}</dd>`).join('')}
+
+  $('form').hidden=$('calc').hidden=!!q.choice||fin;$('choice').hidden=!q.choice;$('unit').textContent=q.unit==='$'?'US dollars':q.unit||'';
+  if(q.choice)$('choice').innerHTML=q.choice.map((c,i)=>`<button data-i="${i}" class="${(ok||S.rev)&&i===q.ans?'yes':(S.no||[]).includes(i)?'no':''}" ${ok||S.rev?'disabled':''}>${c}</button>`).join('');
+  if(ok&&!$('say').textContent)msg('Solved'+(q.choice?'':`: ${answer(q)}`),true);
+  for(let i=$('hints').children.length;i<S.hint;i++)$('hints').insertAdjacentHTML('beforeend',`<li>${rich(q.hints[i])}</li>`);$('hint').hidden=ok||S.rev||S.hint>2;$('hint').textContent=S.hint?`Next hint (${S.hint} of 3 used)`:'Give me a hint';
+  $('show').hidden=ok||S.rev;$('show').disabled=!S.tries&&S.hint<3;$('show').title=$('show').disabled?'Try an answer first':'';
+  $('sol').hidden=!(ok||S.rev);if(fin&&!$('steps').children.length)$('steps').innerHTML=q.steps.map((s,i)=>`<li style="animation-delay:${i*.28}s"><span>${rich(s[0])}</span>${s[1]?`<span class="eqn">${tex(s[1],1)}</span>`:''}</li>`).join('');$('again').hidden=!fin||!!q.choice;$('back').hidden=!S.seed;$('more').hidden=!(ok||S.rev||S.seed);$('more').textContent=S.seed?'Another practice problem':'Try a practice problem';
+  $('explore').hidden=!fin;if(fin)explore();week();plan();progress();
+}
+function week(){
+  const t=today(),end=add(t,-7*S.off),X=[11,28,27,61,75,88,50],Y=[62,47,79,46,70,52,70];
+  const ds=Array.from({length:7},(_,i)=>add(end,i-6)),h=$('days'),mk=!h.children.length;if(mk)h.innerHTML=ds.map(()=>'<button></button>').join('');
+  ds.forEach((d,i)=>{const b=h.children[i],r=D[key(d)],ok=r?.ok;b.style.left=X[i]+'%';b.style.top=(ok?13+i%2*5:Y[i])+'%';b.className=i===6?'now':'';b.dataset.d=d;b.disabled=d<FIRST;b.setAttribute('aria-current',!S.seed&&d===S.day);b.setAttribute('aria-label',`${fmt(d,{weekday:'long',day:'numeric',month:'long'})}, ${ok?'solved':'not solved'}`);
+    b.innerHTML=(d===t?'Today':fmt(d,{weekday:'short'}))+`<b>${at(d).getDate()}</b>`+(ok?[[4,60],[22,80],[60,82],[80,58]].map(p=>`<i style="left:${p[0]}%;top:${p[1]}%"></i>`).join(''):'')});
+  const on=d=>Object.keys(P.LEVELS).some(l=>{const r=D[key(d,l)];return r?.ok&&r.on===d});let s=0,d=on(t)?t:add(t,-1);while(on(d)){s++;d=add(d,-1)}
+  $('st').textContent=s;$('sv').textContent=Object.values(D).filter(r=>r.ok).length;$('tip').textContent='Each bubble is a day. Solve it and the bubble picks up copper grains and rises into the froth.';$('newer').disabled=!S.off;$('older').disabled=add(end,-7)<FIRST;$('share').disabled=S.seed||!solved();
+}
+const unit=(s,u)=>u==='$'?'$'+s:u==='$/t ore'?'$'+s+'/t':u==='%'||u==='°'?s+u:(s+' '+u).trim(),answer=q=>q.choice?q.choice[q.ans]:unit(P.n(q.ans,q.dp||0),q.unit),lines=q=>q.steps.map(s=>text(s[0])+(s[1]?': '+Maths.plain(s[1]):'')).join('\n'),TX=q=>`${text(q.story)}\n${q.given.map(g=>g[0]+(g[2]?', '+Maths.plain(g[2]):'')+': '+text(g[1])).join('\n')}\n${text(q.ask)}${q.choice?'\n'+q.choice.map((c,i)=>'ABCD'[i]+'. '+c).join('\n'):''}`;
+function plan(){const t=today();$('planfor').textContent=`${P.LEVELS[S.lv].name} level, for whoever is leading the session.`;const k=S.lv+t;if($('plan').dataset.k===k)return;$('plan').dataset.k=k;
+  $('plan').innerHTML=[1,2,3,4,5].map(i=>{const d=add(t,i);return`<details data-d="${d}"><summary>${fmt(d,{weekday:'long',day:'numeric',month:'short'})}: ${P.daily(S.lv,at(d)).title}</summary><div></div></details>`}).join('');
+  $('plan').querySelectorAll('details').forEach(e=>e.ontoggle=()=>{const b=e.lastElementChild;if(b.innerHTML||!e.open)return;const q=P.daily(S.lv,at(e.dataset.d));b.innerHTML=`<p>${rich(q.story)} ${rich(q.ask)}</p><p>${q.given.map(g=>`${g[0]}: <b>${rich(g[1])}</b>`).join('. ')}.</p>${q.choice?`<p>${q.choice.join('; ')}.</p>`:''}<p><b>Answer: ${answer(q)}</b></p>${q.steps.map(s=>`<p>${rich(s[0])}${s[1]?`<span class="eqn">${tex(s[1],1)}</span>`:''}</p>`).join('')}<p>${rich(q.talk)}</p>`})}
+
+function result(v){
+  const r=P.check(Q,v);S.tries++;if(r.ok){S.rev=true;S.done=true;msg(['Correct.','Right.','Correct.'][S.tries%3]+(Q.choice?'':` ${answer(Q)}.`),true)}else{if(Q.choice)(S.no||=[]).push(v);S.k['uca'.indexOf(r.kind)]++;msg(r.msg+(S.tries>1&&S.hint<3?' A hint may help.':''));$('form').className='';void $('form').offsetWidth;$('form').className='no'}
+  if(!S.seed){const o=D[key()]||{};D[key()]={...o,...meta(),on:r.ok&&!o.seen?today():o.on,ok:o.ok||r.ok,...(r.ok&&!o.fd&&{fd:today()})}}else if(r.ok)L.push({lv:S.lv,...meta(),ok:true,fd:today()}),L=L.slice(-400);
+  draw();if(r.ok)burst();keep()}
+const meta=()=>({t:S.tries,h:S.hint,s:Math.round(S.sec),k:S.k,id:Q.id,tp:Q.topic});
+$('form').onsubmit=e=>{e.preventDefault();const v=P.calc($('ans').value);if(isNaN(v))return msg('Type a number or a calculation, such as 12.5 or 3/8*100.');result(v)};
+const preview=()=>{const s=$('ans').value,e=P.parse(s);$('pre').innerHTML=!s.trim()?'<small>Type a number, or a calculation and it is worked out for you.</small>':isNaN(e.v)?'<small>Unfinished calculation</small>':e.plain?'':tex(e.t+'='+sig(e.v),1)};
+const sig=v=>{const a=Math.abs(v);if(a&&(a<1e-3||a>=1e7)){const[m,e]=v.toExponential(4).split('e');return`${+m}\\times 10^{${+e}}`}return String(+v.toPrecision(6))};
+$('keys').innerHTML=[['(','('],[')',')'],['×','×'],['÷','÷'],['−','−'],['√','√(','Square root'],['ln','ln(','Natural logarithm'],['<i>x<sup>y</sup></i>','^','To the power'],['×10<sup><i>n</i></sup>','×10^','Times ten to the power']].map(k=>`<button type="button" data-k="${k[1]}" ${k[2]?`aria-label="${k[2]}"`:''}>${k[0]}</button>`).join('');
+$('keys').onclick=e=>{const b=e.target.closest('button'),a=$('ans');if(b){a.setRangeText(b.dataset.k,a.selectionStart,a.selectionEnd,'end');a.focus();a.oninput({target:a})}};
+$('ans').oninput=e=>{S.draft=e.target.value;preview();snap()};
+$('choice').onclick=e=>{const b=e.target.closest('button');if(b&&!(S.no||[]).includes(+b.dataset.i))result(+b.dataset.i)};
+$('hint').onclick=()=>{S.hint++;if(!S.seed)D[key()]={...D[key()],...meta()};draw();keep()};
+$('show').onclick=()=>{S.rev=true;msg('Read the steps, then try a practice problem.');if(!S.seed)D[key()]={...D[key()],...meta(),seen:1,fd:today()};else L.push({lv:S.lv,...meta(),seen:1,fd:today()});draw();keep()};
+function practise(tp='',tid=''){
+  if(tp&&!P.INDEX[S.lv].some(q=>q.topic===tp))S.lv=Object.keys(P.LEVELS).find(l=>P.INDEX[l].some(q=>q.topic===tp));
+  const was=Q.id;Object.assign(S,{draft:'',hint:0,tries:0,rev:false,done:false,no:[],sec:0,k:[0,0,0],tp,tid});for(let i=0;i<8&&(!i||Q.id===was&&!tid);i++){S.seed=1+Math.floor(Math.random()*1e9);load()}
+  msg('');$('ans').value='';preview();draw();keep();$('card').scrollIntoView({block:'start'})}
+$('more').onclick=()=>practise(S.tid?'':S.tp);$('again').onclick=()=>practise('',Q.id);$('ptop').onclick=e=>{const b=e.target.closest('button');if(b)practise(b.dataset.t)};
+function burst(){if(still.matches)return;$('say').insertAdjacentHTML('beforeend',Array.from({length:16},(_,i)=>`<i style="--x:${Math.round(Math.cos(i*.39)*(60+i%4*34))}px;--y:${Math.round(Math.sin(i*.39)*(40+i%3*26))}px"></i>`).join(''));setTimeout(()=>$('say').querySelectorAll('i').forEach(i=>i.remove()),1000)}
+
+// tooltip and line chart shared by the explorer and the trend
+// what-if explorer
+let drawn='',XV={},xk='',xq=null,shown=NaN,tw=0;
+const dps=s=>(String(s).split('.')[1]||'').length,val=v=>{const a=Math.abs(v);return isFinite(v)?unit(P.n(v,xq.unit==='$'?0:a<.1?4:a<1?3:a<100?2:a<1e3?1:0),xq.out[1]):'Not reachable'},vary=(x,v)=>unit(P.n(v,Math.max(dps(x[6]),0)),x[3]);
+function explore(){if(xq===Q)return;xq=Q;XV={...Q.v};xk=Q.x[0][0];shown=NaN;$('xl').innerHTML=tex(Q.law,1);$('xn').textContent=Q.out[0];
+  $('xs').innerHTML=Q.x.map(x=>`<label class="r" for="v-${x[0]}"><span>${x[2]}, ${tex(x[1])}</span><output id="w-${x[0]}"></output><input type="range" id="v-${x[0]}" min="${x[4]}" max="${x[5]}" step="${x[6]}"></label>`).join('');
+  for(const x of Q.x)$('v-'+x[0]).oninput=e=>{XV[x[0]]=+e.target.value;xk=x[0];solve()};solve(true)}
+function solve(all){
+  const q=xq,x=q.x.find(e=>e[0]===xk),y=q.f(XV),y0=q.f(q.v),ch=(y/y0-1)*100;for(const e of q.x){const i=$('v-'+e[0]);if(all)i.value=XV[e[0]];$('w-'+e[0]).textContent=vary(e,XV[e[0]]);i.setAttribute('aria-valuetext',vary(e,XV[e[0]]))}
+  cancelAnimationFrame(tw);const from=shown,t0=performance.now();shown=y;if(!isFinite(from)||!isFinite(y)||still.matches||document.hidden)$('xo').textContent=val(y);else{const f=t=>{const p=cl((t-t0)/260,0,1);$('xo').textContent=val(p<1?from+(y-from)*p*(2-p):y);if(p<1)tw=requestAnimationFrame(f)};f(t0)}
+  $('xd').textContent=!isFinite(y)?'No value of the answer satisfies the equation here.':Math.abs(y-y0)<1e-9*Math.abs(y0)?'This is the value in the problem.':`${ch<0?'−':'+'}${P.n(Math.abs(ch),1)}% against the problem's ${val(y0)}`;
+  const pts=Array.from({length:61},(_,i)=>{const v=x[6]>=1&&x[5]-x[4]<=60?Math.round(x[4]+(x[5]-x[4])*i/60):x[4]+(x[5]-x[4])*i/60;return[v,q.f({...XV,[xk]:v})]}),nm=x[2]+(x[3]?', '+x[3]:'');
+  $('xt').textContent=`${q.out[0]} against ${x[2][0].toLowerCase()+x[2].slice(1)}`;$('xc').setAttribute('aria-label',$('xt').textContent);
+  const other=q.x.every(e=>e[0]===xk||XV[e[0]]===q.v[e[0]])&&XV[xk]!==q.v[xk];chart('xc',pts,nm,q.out[0]+(q.out[1]?', '+q.out[1]:''),p=>`${vary(x,p[0])}\n${val(p[1])}`,null,[...(other?[[q.v[xk],y0,'',1]]:[]),[XV[xk],y,val(y),0,other?q.v[xk]-XV[xk]:0]]);
+  const E=isFinite(y)?P.influence(q,XV):[],m=Math.max(...E.map(e=>Math.abs(e.e)),1e-9);$('xi').innerHTML=E.map(e=>{const w=Math.abs(e.e)/m*50;return`<div><span>${e.name}</span><span class="z"><i class="${e.e<0?'n':''}" style="width:${w}%;margin-left:${e.e<0?50-w:50}%"></i></span><b>${e.e<0?'−':'+'}${Math.abs(e.e).toFixed(2)}%</b></div>`}).join('');
+  $('xsay').innerHTML=E.length?(t=>`<b>${t.length>1?t.slice(0,-1).join(', ').replace(/, (.)/g,(_,c)=>', '+c.toLowerCase())+' and '+t.at(-1).toLowerCase():t[0]}</b> ${t.length>1?'act':'acts'} most strongly here. Measure ${t.length>1?'these':'this'} most carefully, because errors in ${t.length>1?'them':'it'} carry through the most.`)(E.filter(e=>Math.abs(Math.abs(e.e)/m-1)<.01).map(e=>e.name)):''}
+$('xr').onclick=()=>{XV={...xq.v};solve(true)};
+
+// progress
+const score=r=>r.seen||!r.ok?0:Math.max(20,100-15*(Math.max(1,r.t||1)-1)-15*(r.h||0));
+function done(){const o=[];for(const k in D){const r=D[k],[d,l]=k.split('|');if(!r||!(r.ok||r.seen)||!Object.hasOwn(P.LEVELS,l)||!/^\d{4}-\d\d-\d\d$/.test(d))continue;const q=Object.hasOwn(P.TOPICS,r.tp)?r:(z=>({id:z.id,tp:z.topic}))(P.daily(l,at(d)));o.push({...r,id:q.id,tp:q.tp,lv:l,fd:r.fd||r.on||d})}
+  return o.concat(L).map(r=>({...r,sc:score(r)})).sort((a,b)=>a.fd<b.fd?-1:a.fd>b.fd?1:0)}
+const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
+function progress(){
+  const R=done(),ok=R.filter(r=>r.ok&&!r.seen),tm=ok.map(r=>r.s).filter(v=>v>4).sort((a,b)=>a-b),md=tm[tm.length>>1],days=[...new Set(R.filter(r=>r.ok&&r.on===r.fd).map(r=>r.on))].sort();let best=0,c=0,p='';for(const d of days){c=p&&add(p,1)===d?c+1:1;best=Math.max(best,c);p=d}
+  $('pst').innerHTML=[['Problems finished',R.length||'0'],['Right first time',R.length?Math.round(R.filter(r=>r.sc===100).length/R.length*100)+'%':'–'],['Typical time',md?md<90?md+' s':Math.round(md/60)+' min':'–'],['Longest streak',best+(best===1?' day':' days')]].map(q=>`<div><dt>${q[0]}</dt><dd>${q[1]}</dd></div>`).join('');
+  const T=Object.entries(P.TOPICS).map(([k,n])=>{const a=R.filter(r=>r.tp===k).slice(-8);return{k,n,c:R.filter(r=>r.tp===k).length,s:a.length?mean(a.map(r=>r.sc)):NaN}});
+  $('ptop').innerHTML=T.map(t=>`<div><span>${t.n}<small>${t.c?t.c+(t.c===1?' problem':' problems'):'Not tried yet'}</small></span><span>${t.c?`<i style="width:${t.s}%"></i>`:''}</span><b>${t.c?Math.round(t.s):'–'}</b><button data-t="${t.k}" aria-label="Practise ${t.n}">Practise</button></div>`).join('');
+  const tried=T.filter(t=>t.c),weak=tried.reduce((a,b)=>!a||b.s<a.s?b:a,null),fresh=T.find(t=>!t.c);
+  $('psay').textContent=!R.length?'Finish a problem and this section starts filling in. You can also pick a topic below and practise it now.':weak.s<70?`Work on ${weak.n.toLowerCase()} next. It is your lowest score so far, at ${Math.round(weak.s)}.`:fresh?`Going well. You have not tried ${fresh.n.toLowerCase()} yet.`:`Every topic is at ${Math.round(weak.s)} or above. ${S.lv==='mine'?'Keep the streak going.':'Try the next level up.'}`;
+  const K=[0,1,2].map(i=>R.reduce((s,r)=>s+(+r.k?.[i]||0),0)),ks=K.reduce((a,b)=>a+b,0),kn=['Units','Method','Arithmetic or other'];$('pmore').hidden=!ks;$('mist').innerHTML=K.map((v,i)=>`<div><span>${kn[i]}</span><span><i style="width:${v/(ks||1)*100}%"></i></span><b>${v}</b></div>`).join('');
+  $('madv').textContent=['Write units beside every number and convert to SI before substituting.','Draw the boundary and write the balance or rate equation before putting numbers in.','Keep at least four significant figures until the last step. The answer box can do the calculation.'][K.indexOf(Math.max(...K))];
+  cal(R);$('ptr').hidden=R.length<3;if(R.length>2){const a=R.slice(-34).map(r=>r.sc),pts=a.map((_,i)=>[i+1,mean(a.slice(Math.max(0,i-4),i+1))]).slice(a.length>30?-30:0).map((p,i)=>[i+1,p[1]]),w=Math.max(1,Math.ceil(pts.length/6));chart('ptc',pts,'Recent problems, oldest first','Average score',p=>`Problem ${p[0]}\nAverage ${Math.round(p[1])}`,[0,100],[[pts.length,pts.at(-1)[1],String(Math.round(pts.at(-1)[1]))]],pts.map(p=>p[0]).filter(i=>(i-1)%w===0))}
+}
+function cal(R){const el=$('pcal'),W=el.clientWidth,t=today(),dw=(at(t).getDay()+6)%7,s=Math.min(24,(W-40)/12),by={};if(!W)return;for(const r of R)(by[r.fd]||=[]).push(r.sc);let o='',lm='';
+  for(let i=0;i<84-6+dw;i++){const d=add(t,i-(77+dw)),x=38+Math.floor(i/7)*s,y=(i%7)*22+2,a=by[d],m=fmt(d,{month:'short'});o+=`<rect data-d="${d}" x="${x}" y="${y}" width="${s-3}" height="19" rx="3" style="fill:${a?`color-mix(in oklab,var(--c1) ${Math.round(28+mean(a)*.72)}%,var(--bg))`:'var(--band)'}" ${d===t?'stroke="var(--ink)" stroke-width="2"':''}/>`;if(i%7===0&&m!==lm){if(Math.floor(i/7)<11&&(lm||at(d).getDate()<15))o+=`<text class="m" x="${x}" y="174">${m}</text>`;lm=m}}
+  el.innerHTML=['Mon','','Wed','','Fri','',''].map((n,i)=>`<text class="m" x="0" y="${i*22+16}">${n}</text>`).join('')+o;
+  el.onpointermove=e=>{const d=e.target.dataset?.d,a=d&&by[d];tip(e,d&&fmt(d,{weekday:'short',day:'numeric',month:'short'})+'\n'+(a?`${a.length} finished, average score ${Math.round(mean(a))}`:'Nothing finished'))};el.onpointerleave=()=>tip()}
+$('pcsv').onclick=e=>clip(e.target,['finished,level,topic,problem,score,tries,hints,seconds,solution_shown',...done().map(r=>[r.fd,r.lv,r.tp,r.id,r.sc,r.t||0,r.h||0,r.s||0,r.seen?1:0].join())].join('\n'));
+let arm=0;$('pclr').onclick=e=>{const b=e.target;if(!arm){arm=setTimeout(()=>{arm=0;b.textContent='Clear my results'},4000);b.textContent='Press again to clear everything';return}clearTimeout(arm);arm=0;b.textContent='Clear my results';D={};L=[];go(S.day)};
+let act=Date.now();for(const t of['pointerdown','keydown','scroll','pointermove'])addEventListener(t,()=>act=Date.now(),{passive:true});setInterval(()=>{if(!document.hidden&&Q&&!solved()&&!S.rev&&Date.now()-act<120000)S.sec++},1000);
+const go=(d,l)=>{S.no=[];open(d,l);preview()};
+$('back').onclick=()=>go(S.day);$('lv').onclick=e=>{const b=e.target.closest('button');if(b)go(S.day,b.dataset.l)};
+$('days').onclick=e=>{const b=e.target.closest('button');if(b){go(b.dataset.d);if(innerWidth<861)$('card').scrollIntoView()}};
+$('older').onclick=()=>{S.off++;week()};$('newer').onclick=()=>{S.off--;week()};
+const clip=async(b,t)=>{const w=b.textContent;try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch{b.textContent='Copy was blocked'}setTimeout(()=>b.textContent=w,1500)};
+$('share').onclick=e=>clip(e.target,`Flotation problem of the day, ${fmt(S.day,{day:'numeric',month:'long'})}, ${P.LEVELS[S.lv].name} level: solved in ${S.tries} ${S.tries===1?'try':'tries'}, ${S.hint} ${S.hint===1?'hint':'hints'}. Streak: ${$('st').textContent}.`);
+$('copy').onclick=e=>clip(e.target,`${Q.title}\n${TX(Q)}`);$('copya').onclick=e=>clip(e.target,`${Q.title}\n${TX(Q)}\n\nAnswer: ${answer(Q)}\n${lines(Q)}\nDiscuss: ${text(Q.talk)}`);
+document.addEventListener('visibilitychange',()=>{const t=today();if(!document.hidden&&t!==seen){const w=S.day===seen&&!S.seed;seen=t;w?go(t):draw()}});
+let r=7;const rnd=()=>(r=r*16807%2147483647)/2147483647;$('foam').innerHTML=Array.from({length:110},()=>{const x=rnd()*400,y=rnd()*122,q=8+rnd()*13;return`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${q.toFixed(0)}" fill="${rnd()<.5?'#eebf9f':'#dca37e'}" stroke="#a9623d"/>`}).join('');
+function start(d){go(today());if(d&&d.day&&/^\d{4}-\d\d-\d\d$/.test(d.day)&&Object.hasOwn(P.LEVELS,d.lv)&&d.day<=today()){S.lv=d.lv;S.day=d.day;for(const k of['hint','tries','seed','off'])S[k]=Math.max(0,+d[k]||0);S.rev=!!d.rev;S.done=!!d.done;S.no=Array.isArray(d.no)?d.no:[];S.draft=String(d.draft||'');S.sec=+d.sec||0;if(Array.isArray(d.k))S.k=[0,1,2].map(i=>+d.k[i]||0);S.tp=Object.hasOwn(P.TOPICS,d.tp)?d.tp:'';S.tid=String(d.tid||'');load();$('ans').value=S.draft;preview();draw()}
+  let ow=innerWidth;new ResizeObserver(()=>{if(innerWidth!==ow){ow=innerWidth;if(!$('explore').hidden)solve();progress()}}).observe(document.body)}
+const hot=self.claude?.hot;hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script><!--foot--><div class="mcf" role="contentinfo"><p><b>Mineral Conquest</b> is a project by Sinethemba Nxumalo, BEng Chemical Engineering graduate. <a href="index.html#about">About and contact</a>. <a href="index.html#credits">Photo credits</a></p><p>For study and early screening. Use site data and site procedures for decisions on a real plant.</p></div><!--/foot--></body></html>

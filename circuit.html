@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Flotation circuit optimisation</title>
+<meta name="claude:search" content="Interactive flotation plant simulator that asks which mineral is processed: copper, gold, silver, platinum group metals, nickel, zinc, lead or coal. It shows the full plant from crusher and mills, or a coal washery, to thickeners, filter, tailings dam and water reuse. Worked problems cover kinetics, mass balance, energy, sensitivity and the recovery-grade trade-off, with an optimiser. Hovering over a unit shows its limits, pros and cons. Also a mineral processing and chemical engineering portfolio project on a copper-pink and plum page.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1c1420);--ink:light-dark(#2a1730,#f5e9ee);--mute:light-dark(#6a5670,#bda9bf);--hero:light-dark(#f2b594,#5b2b2a);--band:light-dark(#fbe6db,#2b1c30);--line:light-dark(#e2d3dc,#46344b);--c1:light-dark(#c2501f,#e0703a);--c2:light-dark(#5347b8,#8a7dea);--c3:light-dark(#00908f,#1f9f9a);--dot:light-dark(#c9b8c8,#5f4c64);--btn:light-dark(#2a1730,#f5e9ee);--btnt:light-dark(#fff,#2a1730)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(32px,4.5vw,68px) max(5vw,16px)}.band>*{max-width:1240px;margin-inline:auto}.band>p:not(#say,#esay){padding-right:max(0px,calc(100% - 70ch))}.tint{background:var(--band)}
+h1,h2{font-stretch:118%;font-weight:750;line-height:1.05;margin:0;text-wrap:balance}h1{font-size:clamp(32px,4.1vw,52px)}h2{font-size:clamp(27px,3vw,38px)}
+h3{font-size:18px;line-height:1.25;margin:0 0 4px}p{margin:10px 0;max-width:68ch}.sub{color:var(--mute);font-size:15px;margin:2px 0 10px}
+a{color:inherit}.links{display:flex;gap:22px;background:var(--hero);padding:12px max(5vw,16px) 0}.scroll{overflow-x:auto}.links{scrollbar-width:none}.links a{flex:none;padding:10px 0;text-decoration:none;font-weight:600}.links a:hover{text-decoration:underline}
+#hero{background:var(--hero);padding-top:clamp(16px,2.5vw,36px)}
+#bar{position:sticky;top:0;z-index:5;background:#3b2440;color:#fff;padding:8px max(5vw,16px)}#bar dl{display:flex;flex-wrap:nowrap;gap:clamp(14px,4vw,52px);max-width:1240px;margin:auto}#bar dt{font-size:13px;color:#e4cfe0;line-height:1.2}#bar dd{margin:0;font-weight:700;font-size:clamp(18px,2.4vw,25px);line-height:1.2;white-space:nowrap}#bar .x{margin-left:auto}
+.two,.three,.hero{display:grid;gap:clamp(22px,3.5vw,52px);grid-template-columns:repeat(2,minmax(0,1fr))}.hero{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:center}.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}.two,.three{margin-top:26px}
+#cell{display:block;width:100%;height:clamp(330px,42vw,540px)}
+label.r{display:grid;grid-template-columns:1fr auto;font-weight:600;padding-top:6px}label.r output{font-variant-numeric:tabular-nums}label.r input{grid-column:1/-1}
+input[type=range]{width:100%;height:36px;margin:0;accent-color:var(--ink);cursor:pointer}
+.ctl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 34px;margin-top:20px}
+button,select,input[type=number]{font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--mute);border-radius:6px;min-height:44px;padding:6px 14px}select{width:100%}
+button{cursor:pointer;font-weight:600}button:hover{border-color:var(--ink)}button[aria-pressed=true],button.go{background:var(--btn);color:var(--btnt);border-color:var(--btn)}
+:focus-visible{outline:3px solid var(--c2);outline-offset:2px}.row{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0;align-items:center}
+svg.ch{display:block;width:100%;height:290px;overflow:visible}svg text{fill:var(--ink);font-size:13px;font-family:inherit}svg .m{fill:var(--mute)}svg .g{stroke:var(--line)}
+#flow{min-width:940px;width:100%;display:block}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:9px 10px 9px 0;border-bottom:1px solid var(--line);font-weight:400}th:first-child,td:first-child{text-align:left}thead th{color:var(--mute);font-size:14px;vertical-align:bottom}td b{font-weight:700}
+#data input{width:100%;max-width:110px;text-align:right}#data td{padding:3px 8px 3px 0}#data td,#data th{border:0;text-align:left}
+.bars div{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) 58px;gap:10px;align-items:center;padding:5px 0;font-size:15px}.bars i{display:block;height:16px;border-radius:0 4px 4px 0;background:var(--c1);min-width:2px}.bars b{text-align:right}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;color:var(--mute);margin:4px 0}.key i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+#tip{position:fixed;z-index:9;pointer-events:none;background:#3b2440;color:#fff;border-radius:6px;padding:7px 10px;font-size:14px;line-height:1.35;white-space:pre-line;display:none;max-width:230px}
+#brief{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(22px,3.5vw,52px)}#brief ul{list-style:none;padding:0;margin:0}#brief li{border-top:1px solid var(--line);margin:0;max-width:none}#brief li a{display:flex;justify-content:space-between;gap:16px;padding:11px 0;text-decoration:none}#brief li a:hover span{text-decoration:underline}#brief li b{white-space:nowrap}
+.prob{border-top:3px solid var(--ink);padding-top:14px}.prob h3{font-size:20px}.prob p{margin:6px 0}.prob ul{list-style:none;padding:0;margin:12px 0;font-variant-numeric:tabular-nums}.prob li{padding:7px 0;border-top:1px solid var(--line);margin:0;max-width:none}.prob li>span:first-child{display:block;color:var(--mute);font-size:14px}.prob .ans{font-weight:700;font-size:18px;line-height:1.4}
+.wide ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0 28px}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 28px;margin:24px 0}.stats dt{color:var(--mute);font-size:15px}.stats dd{margin:0;font-weight:750;font-size:clamp(27px,3vw,40px);line-height:1.1;font-stretch:112%}.stats small{font-size:15px;font-weight:500;font-stretch:100%}
+#bal .sum td{font-weight:700;border-top:2px solid var(--ink)}#bal .hd td{color:var(--mute);font-size:14px;padding-top:16px}
+#say,#esay,#best{font-size:clamp(18px,1.9vw,22px);line-height:1.4;font-weight:600}
+summary{cursor:pointer;padding:11px 0;font-weight:600}.eq{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:6px 24px;margin:20px 0}.eq dt{font-weight:700}.eq dd{margin:0 0 12px}
+li{margin:6px 0;max-width:72ch}ul,ol{padding-left:20px}footer{background:#3b2440;color:#fff}footer p{margin:0 auto}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px}.chk input{width:22px;height:22px;accent-color:var(--ink)}
+.katex{font-size:1.12em}.nomath{font-family:Cambria,Georgia,serif;font-style:italic}.eqn{display:block;overflow-x:auto;overflow-y:hidden;padding:6px 2px}.eq .eqn .katex{font-size:1.25em;line-height:2}.prob li .eqn{color:var(--ink);font-size:16px}.prob li .eqn .katex{line-height:1.9}
+#card{position:fixed;z-index:9;width:360px;max-width:calc(100vw - 24px);background:#3b2440;color:#fff;border-radius:14px;padding:16px 18px;font-size:14px;line-height:1.4;pointer-events:none;display:none}#card h3{font-size:19px;margin:0 0 4px}#card p{margin:4px 0 8px}#card dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 14px;margin:8px 0}#card dt{color:#dcc5e0}#card dd{margin:0;font-weight:600;text-align:right}#card div{display:grid;grid-template-columns:1fr 1fr;gap:14px;border-top:1px solid #6d4f75;padding-top:8px}#card b{color:#f7b48f}#card ul{margin:3px 0;padding-left:15px}
+#pf{min-width:1120px;width:100%;display:block}#pf .h{font-weight:700}.unit{cursor:pointer;fill:#3b2440;stroke:var(--bg);stroke-width:2}.unit text{fill:#fff;stroke:none;font-weight:700;text-anchor:middle}.unit circle,.unit rect~rect{stroke:none}.unit:hover{fill:#5a3a61}.unit[data-k=fl]{fill:#a03d12}.unit[data-k=fl]:hover{fill:#b54a1b}.unit[data-on]{stroke:var(--ink);stroke-width:4}.unit .up{fill:#ffe9df;animation:up 2.4s linear infinite}@keyframes up{to{transform:translateY(-38px);opacity:.2}}.spin{animation:sp 5s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}#pd{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:clamp(22px,3.5vw,52px);margin-top:20px}#pd .sum td{font-weight:700}#pd .hd td{color:var(--mute);font-size:14px}#ps{grid-template-columns:repeat(5,minmax(0,1fr))}
+.bars i{transition:width .35s}.run{fill:none;stroke:#fff;stroke-opacity:.7;stroke-width:2;stroke-linecap:round;stroke-dasharray:4 16;animation:run 1s linear infinite}@keyframes run{to{stroke-dashoffset:-20}}#bar dd{transition:color .3s}#bar dd.up{color:#ffd27a}#bar dd.dn{color:#c9beff}html{scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.run{display:none}.up,.spin{animation:none!important}*{transition:none!important}}
+@media(max-width:860px){.three{grid-template-columns:minmax(0,1fr)}.ctl{grid-template-columns:repeat(2,minmax(0,1fr))}.three svg.ch{height:230px}}
+@media(max-width:860px){#pd{grid-template-columns:minmax(0,1fr)}}@media(max-width:680px){.stats,#ps{grid-template-columns:repeat(2,minmax(0,1fr))}.two,.hero,#brief{grid-template-columns:minmax(0,1fr)}.eq{grid-template-columns:minmax(0,1fr);gap:0}.ctl{grid-template-columns:minmax(0,1fr)}#bar .x{display:none}
+.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute)}.stack td:first-child{font-weight:700}.stack td:first-child::before{content:none}#bal .sum td{border:0}#bal .sum{border-top:2px solid var(--ink)}}
+#ask{border:0;border-radius:18px;background:var(--bg);color:var(--ink);padding:clamp(20px,4vw,38px);width:min(760px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overflow:auto}#ask::backdrop{background:rgba(30,15,36,.72)}#ask h2{font-size:clamp(26px,4vw,38px)}#opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}#opts button{display:grid;grid-template-columns:18px minmax(0,1fr);gap:2px 12px;text-align:left;padding:12px 16px;align-items:center;align-content:start}#opts i{width:18px;height:18px;border-radius:50%;border:2px solid var(--mute)}#opts b{font-size:19px;line-height:1.2}#opts span{grid-column:2;font-weight:400;font-size:15px;line-height:1.35}#hero #change{background:none;border-color:var(--ink)}[hidden]{display:none!important}@media(max-width:560px){#opts{gap:8px}#opts button{padding:9px 11px;gap:2px 9px}#opts span{font-size:14px}}
+</style><link rel="stylesheet" href="site.css"><script src="site.js" defer></script></head><body><!--menu--><a class="skip" href="#content">Skip to the content</a><div class="mc" role="banner"><a class="mc-home" href="index.html"><img src="badge.webp" width="44" height="50" alt=""><b>Mineral Conquest</b></a><nav aria-label="Main"><a href="index.html">Home</a><a href="sim.html">Simulator</a><a href="circuit.html" aria-current=page>Optimiser</a><a href="learn.html">Python lessons</a><a href="lab.html">Problem lab</a><a href="daily.html">Daily problem</a><a href="case.html">Case study</a></nav></div><span id="content" tabindex="-1"></span><!--/menu-->
+<dialog id="ask" aria-labelledby="askh"><h2 id="askh">What are you processing?</h2><p>The plant, its settings, units and prices follow your choice. You can change it at any time.</p><div id="opts"></div></dialog>
+<nav class="links scroll" aria-label="Sections"><a class="sim" href="sim.html">Plant simulator</a><a href="#plant">Whole plant</a><a href="#characterise">Characterisation</a><a href="#circuit">Circuit</a><a href="#balance">Mass balance</a><a href="#energy">Energy</a><a href="#sensitivity">Sensitivity</a><a href="#tradeoff">Trade-off</a><a href="#method">Method</a><a id="dl" href="daily.html">Problem of the day</a><a class="lab" href="lab.html">Problem lab and Excel import</a></nav>
+<header class="band" id="hero"><div class="hero"><div>
+<h1>Flotation circuit characterisation and optimisation</h1>
+<p data-w>A steady-state simulator for {a_plant}. Dose the pulp, open the air, deepen the froth, and see how much {metal} is recovered and how clean {clean} is.</p><div class="row" id="orow"><button id="change"></button></div>
+<div id="c-hero"></div></div>
+<canvas id="cell" role="img" aria-label="Cutaway of a flotation cell. Bubbles rise from the impeller through dark pulp, carrying mineral particles into the froth, which overflows into launders."></canvas></div></header>
+<div id="bar"><dl aria-live="off"><div><dt data-w>{Rec}</dt><dd id="k-r"></dd></div><div><dt data-w>{Gr}</dt><dd id="k-g"></dd></div><div><dt>Margin</dt><dd id="k-m"></dd></div><div class="x"><dt data-w>{Con}</dt><dd id="k-t"></dd></div><div class="x" style="margin-left:0"><dt>Energy</dt><dd id="k-e"></dd></div></dl></div>
+
+<section class="band" id="problem"><div id="brief"><div><h2>The problem</h2><p id="b-text"></p></div><ul id="b-q"></ul></div></section>
+<section class="band" id="plant" style="padding-top:0"><h2>Flotation inside the whole plant</h2>
+<p data-w>{plant_intro} Hover over a unit for its limits, pros and cons. Select it to see what goes in, what comes out and the power it takes. To change the feed or swap any machine, open the <a class="sim" href="sim.html">plant simulator</a>.</p>
+<div class="key"><span><i style="background:var(--ink)"></i><span data-w>{Ore}</span></span><span><i style="background:var(--c1)"></i><span data-w>{Con}</span></span><span><i style="background:var(--c2)"></i>Tailings</span><span><i style="background:var(--c3)"></i>Water</span><span>Line thickness follows mass flow</span></div>
+<div class="scroll" tabindex="0" aria-label="Plant flowsheet, scrolls sideways" style="margin-top:14px"><svg id="pf" viewBox="0 34 1150 506" role="img" aria-label="Plant flowsheet from the crusher through flotation, thickening and filtration to the tailings dam, with water returning to the process water tank. The buttons below open each unit."></svg></div>
+<div class="row" id="pu"></div><div id="pd" aria-live="polite"></div><dl class="stats" id="ps"></dl>
+<div class="ctl"><label class="r" for="tsol">Tailings thickener underflow<output id="o-tsol"></output><input type="range" id="tsol" min="0.45" max="0.7" step="0.01"></label><label class="r" for="ret">Water returned from the dam<output id="o-ret"></output><input type="range" id="ret" min="0" max="0.7" step="0.05"></label></div><p class="sub" id="pn"></p></section>
+<section class="band tint" id="characterise"><h2>How fast does the <span data-w>{ore}</span> float?</h2>
+<p>A batch test measures cumulative recovery over time. Fitting a rate model gives the ultimate recovery and the rate constant, the two numbers that carry laboratory results to plant scale. Edit the table with your own test and the fits update.</p>
+<div class="two"><div><h3>Batch test and fitted models</h3><div class="key" id="kinkey"></div><svg class="ch" id="kin" role="img" aria-label="Batch recovery against time with three fitted kinetic models"></svg>
+<table class="stack"><thead><tr><th>Model</th><th>Ultimate recovery</th><th>Rate constant, 1/min</th><th>RMSE, points</th></tr></thead><tbody id="fits"></tbody></table></div>
+<div><h3>Test data</h3><p class="sub">Synthetic sample: the simulator's own ore with about 1 point of scatter added.</p>
+<table id="data"><thead><tr><th>Time, min</th><th>Recovery, %</th></tr></thead><tbody></tbody></table><div class="row"><button id="d-reset">Restore sample data</button></div>
+</div></div><article class="prob wide" id="p-kin" style="margin-top:34px"></article>
+<div class="two"><div><h3 data-w>Where the {metal} sits in the feed</h3><p class="sub" id="libnote"></p><div class="bars" id="lib"></div></div>
+<div><h3>Hydrodynamics in the rougher</h3><p class="sub">Set by air rate, frother and froth depth.</p><table><tbody id="hyd"></tbody></table></div></div></section>
+
+<section class="band" id="circuit"><h2>The circuit, balanced at steady state</h2>
+<p>Scavenger concentrate and cleaner tailings return to the rougher feed, so the rougher treats more than fresh ore. Line thickness follows solids flow.</p>
+<div class="row"><button data-p="base">Base case</button><button data-p="grade">Chase grade</button><button data-p="rec">Chase recovery</button><button data-p="over">Overdose collector</button></div>
+<div class="ctl" id="c-circ"><label><b>Circuit layout</b><select id="circ"></select></label></div>
+<div class="scroll" tabindex="0" aria-label="Flowsheet, scrolls sideways" style="margin-top:22px"><svg id="flow" viewBox="0 52 1000 330" role="img" aria-label="Circuit flowsheet with solids flow and grade on each stream"></svg></div>
+<table class="stack" style="margin-top:18px"><thead><tr><th>Bank</th><th>Feed, t/h</th><th>Feed solids, %</th><th data-w>Feed, {u}</th><th data-w>{Con}, {u}</th><th>Stage recovery, %</th><th>Residence time, min</th><th>Froth recovery, %</th></tr></thead><tbody id="banks"></tbody></table>
+<p class="sub" id="closure"></p>
+<div class="two"><div><h3>What the <span data-w>{con}</span> is made of</h3><p class="sub">Share of its mass.</p><div class="bars" id="mk"></div></div><div><h3 data-w>Where {metal} is lost</h3><p class="sub" data-w>Share of feed {metal_c} reporting to final tailings.</p><div class="bars" id="loss"></div></div></div></section>
+
+<section class="band tint" id="balance"><h2>Mass balance: every tonne accounted for</h2>
+<p>At steady state, what enters a boundary must leave it. Pick a boundary and check solids, water and <span data-w>{metal_c}</span>. Reagents are a tiny share of the mass and are left out.</p>
+<div class="row" id="nd"></div>
+<table class="stack" id="bal"><thead><tr><th>Stream</th><th>Solids, t/h</th><th>Water, t/h</th><th>Slurry, m³/h</th><th>Solids, %</th><th data-w>{Gu}</th><th data-w>{Mass}</th></tr></thead><tbody></tbody></table>
+<p class="sub" id="balnote"></p>
+<div class="three"><article class="prob" id="p-two"></article><article class="prob" id="p-circ"></article><article class="prob" id="p-water"></article></div></section>
+
+<section class="band" id="energy"><h2>Energy: where the power goes</h2>
+<p>The boundary is the whole plant, from the crusher to the tailings dam. Fresh water supply, conveyors, screens, thickener and filter drives, lighting and smelting are left out, so a real plant will use somewhat more.</p>
+<dl class="stats" id="est"></dl>
+<div class="two"><div><h3>Power draw by user</h3><p class="sub">Share of total, with power in kW.</p><div class="bars" id="ebar"></div></div>
+<div><h3>Power supply</h3><label class="r" for="power">Electricity price<output id="o-power"></output><input type="range" id="power" min="0.03" max="0.3" step="0.01"></label><label class="r" for="co2">Grid carbon intensity<output id="o-co2"></output><input type="range" id="co2" min="0" max="1.1" step="0.05"></label><p class="sub">Set both to your own grid. 0.5 kg CO₂/kWh is only a starting value.</p></div></div>
+<div style="margin-top:34px"><h3>What changes energy use</h3><div class="row" id="ev"></div><p id="esay" aria-live="polite"></p></div>
+<div class="three"><div><h3 data-w>Energy, kWh/{t_raw}</h3><svg class="ch" id="e-o"></svg></div><div><h3 data-w>Energy, {eu}</h3><svg class="ch" id="e-c"></svg></div><div><h3 data-w>Margin, $/{t_ore}</h3><svg class="ch" id="e-m"></svg></div></div>
+<div class="two"><article class="prob" id="p-grind"></article><article class="prob" id="p-air"></article></div></section>
+
+<section class="band tint" id="sensitivity"><h2>Which lever moves the result?</h2>
+<p>Each sweep changes one variable across its range and holds the rest at your current settings. The marker is where you are now.</p>
+<div class="row" id="sw"></div><p id="say" aria-live="polite"></p>
+<div class="three"><div><h3>Recovery, %</h3><svg class="ch" id="s-r"></svg></div><div><h3 data-w>{Gu}</h3><svg class="ch" id="s-g"></svg></div><div><h3 data-w>Margin, $/{t_ore}</h3><svg class="ch" id="s-m"></svg></div></div>
+<details><summary>Show the sweep as a table</summary><button id="csv">Copy as CSV</button><div class="scroll"><table><thead><tr id="swh"></tr></thead><tbody id="swt"></tbody></table></div></details>
+<div style="margin-top:36px"><h3>All variables ranked</h3><p class="sub">Change in the result when each variable moves down or up by 10% of its slider range.</p>
+<div class="row" id="tm"></div><div class="key"><span><i style="background:var(--c2)"></i>Variable lowered</span><span><i style="background:var(--c1)"></i>Variable raised</span></div><svg class="ch" id="tor" style="height:350px" role="img" aria-label="Ranked sensitivity of the chosen result to each variable"></svg></div><article class="prob wide" id="p-dose" style="margin-top:34px"></article></section>
+
+<section class="band" id="tradeoff"><h2>Recovery or grade: choosing the operating point</h2>
+<p>Each grey dot is one combination of reagents, air, froth depth and pH, plus grind size if you release it. The orange line joins the best results found, by sampling and by the optimiser. On it, more recovery always costs <span data-w>{purity}</span>.</p>
+<div class="two"><div><h3>Recovery against grade</h3><div class="key"><span><i style="background:var(--dot)"></i>400 sampled settings</span><span><i style="background:var(--c1)"></i><span id="frk">Optimised frontier</span></span></div><svg class="ch" id="par" style="height:400px" role="img" aria-label="Scatter of recovery against concentrate grade with the frontier, current point and optimum"></svg></div>
+<div><h3 data-w>Problem: meet the {buyer}'s specification</h3><p data-w>{spec} Find the settings that do best while respecting the limits below. The answer updates as you change them.</p>
+<label for="obj"><b>Aim for</b><select id="obj"></select></label>
+<label class="r" for="target"><span data-w>{Tgt}</span><output id="o-target"></output><input type="range" id="target" min="18" max="30" step="0.5"></label>
+<label class="r" for="minrec">Minimum recovery <output id="o-minrec"></output><input type="range" id="minrec" min="60" max="94" step="1"></label>
+<label class="chk"><input type="checkbox" id="hold"> <span data-w>{hold}</span></label>
+<p id="best" aria-live="polite"></p>
+<div class="row"><button class="go" id="apply">Apply these settings</button></div>
+<table><thead><tr><th>Setting</th><th>Now</th><th>Optimum</th></tr></thead><tbody id="ot"></tbody></table></div></div>
+<div style="margin-top:36px"><h3>Collector and air rate together</h3><p class="sub">The stronger the colour, the higher the value, with the scale stretched to separate the best cells. Select a cell to move there. The ringed cell is nearest your settings.</p><div class="row" id="hm"></div><svg class="ch" id="heat" style="height:380px" role="img" aria-label="Heat map over collector dosage and air rate"></svg><p class="sub" id="hs"></p></div></section>
+
+<section class="band tint" id="method"><h2>How the model works</h2>
+<p data-w>The {ore} is split into four components: {parts}. Each cell is a perfect mixer, each bank a series of cells, and the recycle streams are solved until the balance closes.</p>
+<dl class="eq">
+<dt>Collection rate</dt><dd><span class="eqn" data-tex="k = P\,S_b\,R_f"></span>Ore floatability ⟦P⟧, bubble surface area flux ⟦S_b⟧ and froth recovery ⟦R_f⟧ multiply, which lets chemistry, hydrodynamics and froth be changed separately.</dd>
+<dt>Bubble surface area flux</dt><dd><span class="eqn" data-tex="S_b = \frac{6 J_g}{d_{32}}"></span>More air adds surface but also coarsens bubbles. Frother keeps them small.</dd>
+<dt>Froth recovery</dt><dd><span class="eqn" data-tex="R_f = \exp\!\left(-\frac{\beta H_f}{J_g}\right)"></span>Slow, deep froths drop particles back. Above about 2.5 cm/s the froth surface breaks up and carries pulp over.</dd>
+<dt>Recovery in one cell</dt><dd><span class="eqn" data-tex="R = \frac{k\tau(1 - R_w) + \mathrm{ENT}\,R_w}{(1 + k\tau)(1 - R_w) + \mathrm{ENT}\,R_w}"></span>True flotation plus entrainment, the unselective carry-over with recovered water, ⟦R_w⟧. Entrainment, ⟦\mathrm{ENT}⟧, rises as the grind gets finer.</dd>
+<dt>Chemistry</dt><dd data-w>{chem}</dd>
+<dt>Water</dt><dd data-w>{water}</dd>
+<dt data-w>{Gq}</dt><dd><span class="eqn" data-tex="W = 4\,M_i\left(x_2^{\,f(x_2)} - x_1^{\,f(x_1)}\right), \qquad f(x) = -\left(0.295 + \frac{x}{10^{6}}\right)"></span><span data-w>{gnote}</span>Morrell's method, in kWh/t with 80% passing sizes in µm. Coarse grinding down to 750 µm and fine grinding below it use separate ore indices, ⟦M_{ia}⟧ and ⟦M_{ib}⟧. The code reproduces the worked example published with the SMC Test: 9.6 kWh/t coarse and 8.4 kWh/t fine.</dd>
+<dt>Cell and pump power</dt><dd><span class="eqn" data-tex="P_{\mathrm{blower}} = \frac{\gamma}{\gamma - 1}\,\frac{p_1 Q}{\eta}\left[\left(\frac{p_2}{p_1}\right)^{(\gamma - 1)/\gamma} - 1\right], \qquad P_{\mathrm{pump}} = \frac{\rho\,g\,Q\,H}{\eta}"></span>Blowers use adiabatic compression from sea-level pressure. Impellers draw 0.85 kW/m³ in large cells, rising to 1.4 kW/m³ in the smallest.</dd>
+<dt>Margin</dt><dd><span data-w>Sales value less reagent and electricity costs, per tonne of {fed}.</span> Fixed costs are left out, so use it to compare settings, not to value a mine.</dd></dl>
+<div class="two"><div><h3>Assumptions behind the margin</h3><table><tbody id="econ"></tbody></table></div>
+<div><h3>Limits to keep in mind</h3><ul><li>Rate, chemistry and froth parameters are illustrative values in plausible ranges. They are not fitted to any plant or ore.</li><li data-w>{limit}</li><li>Middlings are not reground, and froth carrying capacity is not limited.</li><li>Ore hardness is the SMC Test worked example, not a measured ore. The mills are assumed able to reach any grind at any throughput, and the size passed from SAG to ball mill is fixed at 2 mm.</li><li>Circulating load, thickener, filter and dam-return figures are set values, not predicted from settling or filtration tests.</li><li>Before real use, calibrate with batch tests, a circuit survey and measured gas dispersion.</li></ul></div></div>
+<h3 style="margin-top:30px">Further reading</h3><ol><li>Gorain, Franzidis and Manlapig (1997). Studies on impeller type, impeller speed and air flow rate in an industrial scale flotation cell, Part 4: effect of bubble surface area flux on flotation performance. Minerals Engineering 10(4).</li><li>Savassi, Alexander, Franzidis and Manlapig (1998). An empirical model for entrainment in industrial flotation plants. Minerals Engineering 11(3).</li><li>SMC Testing. <a href="https://911metallurgist.com/wp-content/uploads/2016/07/HPGR-vs-SAG-MILLS.pdf">Using the SMC Test to predict comminution circuit performance</a>. Source of the grinding equations and hardness values.</li><li>Global Mining Guidelines Group (2021). <a href="https://gmggroup.org/wp-content/uploads/2024/07/GUIDELINE_The-Morrell-Method-to-Determine-the-Efficiency-of-Industrial-Grinding-Circuits_2021-1.pdf">The Morrell method to determine the efficiency of industrial grinding circuits</a>.</li><li>Wills and Finch (2016). Wills' Mineral Processing Technology, 8th edition. Butterworth-Heinemann.</li></ol></section>
+<footer class="band"><p>Flotation circuit characterisation and optimisation. <span data-w>Simulated results for study and demonstration, using {synthetic}.</span></p></footer><div id="card" role="tooltip"></div>
+<div id="tip" role="status"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script><script src="math.js"></script><script src="model.js"></script><script src="equip.js"></script>
+<script>
+{
+const {rich,tex}=Maths;document.querySelectorAll('[data-tex]').forEach(e=>e.innerHTML=tex(e.dataset.tex,1));document.querySelectorAll('.eq dd').forEach(d=>{for(const t of[...d.childNodes])if(t.nodeType===3&&t.data.includes('⟦')){const n=document.createElement('span');n.innerHTML=rich(t.data);t.replaceWith(n)}});
+const M=Model,V=M.VARS,$=i=>document.getElementById(i),pc=(v,d=1)=>(v*100).toFixed(d),cl=(v,a,b)=>Math.min(b,Math.max(a,v));
+const SAMPLE=[[.5,18.9],[1,32.1],[2,53.6],[3,64.8],[5,79.3],[8,85.1],[12,89.6],[16,90.6]];
+let OR=M.ore(),MET,SMP;
+const LOOK={copper:['#f0b429','Copper sulphides such as chalcopyrite'],gold:['#ffd21f','Fine gold held in pyrite, sold as concentrate'],silver:['#dfe5ec','Silver sulphides, sold as concentrate'],platinum:['#b9c7d6','Platinum, palladium, rhodium and gold in sulphides'],nickel:['#d9c37a','Pentlandite, with pyrrhotite to reject'],zinc:['#b5743c','Sphalerite, with pyrite to depress'],lead:['#8d95a3','Galena, a very dense mineral'],coal:['#17151a','Washery fines, floated to lower the ash']};
+const cap=t=>t[0].toUpperCase()+t.slice(1),low=t=>t[0].toLowerCase()+t.slice(1),coal=()=>!!OR.coal,U=()=>OR.gr.u.trim(),G=(c,d)=>{const v=M.shown(c);return M.show(c,d===undefined?(v<1?2:v<100?1:0):d)},gn=(c,d)=>M.shown(c).toFixed(d),mm=v=>(v*OR.mu.k).toFixed(OR.mu.dp),eu=(e,d=OR.eu.dp)=>(e*OR.eu.k).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}),pr$=v=>'$'+v.toLocaleString('en-US')+OR.price.u;
+const words=()=>{const o=OR,c=coal(),pg=o.id==='platinum',R=M.RHO.map(v=>v.toFixed(1));return{metal:o.metal,metal_c:c?'combustible matter':o.metal,Rec:c?'Coal recovery':pg?'PGM recovery':o.name+' recovery',Gr:c?'Clean coal ash':'Concentrate grade',G:c?'Ash':'Grade',con:c?'clean coal':'concentrate',Con:c?'Clean coal':'Concentrate',clean:c?'it':'the concentrate',Gu:c?'Ash, %':'Grade, '+U(),u:U(),eu:o.eu.u,ore:c?'coal':'ore',Ore:c?'Raw coal':'Ore',t_ore:c?'t of fines':'t ore',t_raw:c?'t raw coal':'t ore',fed:c?'fines fed to flotation':'ore',buyer:c?'customer':o.price.k>1?'buyer':'smelter',purity:c?'a higher ash':'grade',
+ a_plant:c?'a coal washery that floats its fines':`a ${pg?'platinum':o.metal} ore flotation circuit`,Mass:(c?'Combustible':pg?'PGM':o.name)+', '+o.mu.u,Tgt:c?'Maximum ash in clean coal ':'Minimum concentrate grade ',hold:c?'Keep the current fines size (screens stay as they are)':'Keep the current grind (mill is at its limit)',
+ plant_intro:c?'Raw coal is crushed and screened. Coarse coal is cleaned in a dense-medium cyclone, and flotation cleans the fines that are too small for it. The rest of the plant recovers water and stores the waste.':`Rock is crushed and ground until the ${o.mineral} is free, flotation separates it, and the rest of the plant recovers water and stores the waste.`,
+ spec:c?'Clean coal above the contract ash is penalised or refused.':'Concentrate below the contract grade is penalised or refused.',parts:M.SP.map(low).join(', ').replace(/, ([^,]*)$/,' and $1'),
+ chem:`Collector response saturates. ${c?'Clean coal repels water by nature, so a little oil is enough to float it. More oil also carries middlings and pyrite, which raises the ash.':cap(o.mineral)+(o.ph[1]?` responds at low dosage and ${low(o.junk)} at higher dosage, while lime (high pH) depresses ${low(o.junk)}. This is why overdosing costs grade first.`:` responds to collector. ${o.junk} floats without any, so pH does not remove it. Plants add a depressant such as guar or CMC, which this model leaves out.`)}`,
+ water:`${c?'Fines arrive at 8% solids':'Mill product arrives at 35% solids'}. Water splits between froth and tailings in every cell, and dilution water brings cleaner feed down to ${pc(M.BANKS.C.sol,0)}% solids and recleaner feed to ${pc(M.BANKS.RC.sol,0)}%. Slurry volumes use ${o.rho[0].toFixed(1)} t/m³ for ${o.mineral}, ${o.rho[1].toFixed(1)} for ${low(o.junk)} and ${o.rho[2].toFixed(1)} for ${c?'shale and clay':'gangue'}.`,
+ Gq:c?'Grinding energy (ore plants)':'Grinding energy',gnote:c?'This coal plant has no mill. Its crusher uses Bond\'s equation with a work index of 11.4 kWh/t, from 300 mm to 50 mm. Plants that grind use: ':'',
+ limit:{copper:'Copper minerals other than chalcopyrite, and by-product gold or silver, are left out.',gold:'All gold is assumed to sit in pyrite. Free gold, which gravity or leaching recovers, and any later leaching of the concentrate are left out.',silver:'The silver minerals are treated as one mineral. Lead, zinc and copper that usually come with silver earn nothing here.',platinum:'The price is one basket for platinum, palladium, rhodium and gold. Nickel, copper and the depressant that controls talc are left out, and so is regrinding between flotation stages.',nickel:'Copper, cobalt and the magnetic separation often used to remove pyrrhotite are left out.',zinc:'Ore with lead and zinc is floated in two steps. This covers the zinc step only, with copper sulphate activation assumed.',lead:'Ore with lead and zinc is floated in two steps. This covers the lead step only. Silver credits, often important, are left out.',coal:'Coal froth is often limited by how much solid it can carry, which this model ignores. Coarse coal cleaning is set at 10% ash and 92% recovery of combustible matter. The margin covers the floated fines only.'}[o.id],
+ synthetic:c?'a synthetic coal':`a synthetic ${pg?'platinum':o.metal} ore`}};
+const TW=[...document.querySelectorAll('[data-w]')].map(e=>[e,e.innerHTML]),COL={first:'var(--c1)',klimpel:'var(--c2)',second:'var(--c3)'};
+const PRE={base:()=>({}),grade:b=>({collector:b.collector*14/22,jg:1.05,froth:b.froth+6,frother:9,ph:b.ph+.8}),rec:b=>({collector:b.collector*30/22,jg:1.8,froth:9,frother:18,ph:b.ph+.4,p80:b.p80*.75}),over:b=>({collector:b.collector*65/22})};
+const EV={p80:1,jg:1,froth:1,feed:1,head:1};
+const S={ore:'copper',asked:false,mem:{},x:M.base(),circ:'rscc',v:2,price:11900,tc:0,tsol:.58,ret:.4,unit:'fl',power:.09,co2:.5,target:24,minrec:70,obj:'margin',node:'all',ev:'p80',hold:true,sweep:'collector',tm:'grade',hm:'margin',data:SAMPLE.map(d=>d.slice())};
+function load(o){if(!o||typeof o!=='object')return;
+  if(Object.hasOwn(M.ORES,o.ore)&&o.ore!==S.ore)setOre(o.ore,1);if(o.asked)S.asked=true;if(o.mem&&typeof o.mem==='object')S.mem=o.mem;
+  for(const k in V){const n=o.x&&+o.x[k];if(isFinite(n)&&n>0)S.x[k]=cl(n,V[k].min,V[k].max)}
+  if(Object.hasOwn(M.CIRCUITS,o.circ))S.circ=o.circ;if(Object.hasOwn(V,o.sweep))S.sweep=o.sweep;for(const k of['tm','hm'])if(Object.hasOwn(MET,o[k]))S[k]=o[k];
+  if(Object.hasOwn(UNIT,o.unit))S.unit=o.unit;if(+o.price&&(o.v||+o.price!==9500))S.price=cl(+o.price,OR.price.min,OR.price.max);const ts=TS();for(const[k,a,b]of[['power',.03,.3],['co2',0,1.1],['minrec',60,94],['tc',-200,TC()],['tsol',ts[0],ts[1]],['ret',0,.7]])if(o[k]!=null&&isFinite(+o[k]))S[k]=cl(+o[k],a,b);if(Object.hasOwn(M.GOALS,o.obj))S.obj=o.obj;if(Object.hasOwn(EV,o.ev))S.ev=o.ev;if(+o.target)S.target=cl(+o.target,OR.target[0],OR.target[1]);if('hold'in o)S.hold=!!o.hold;
+  if(Array.isArray(o.data)&&o.data.length===8)S.data=o.data.map(d=>[+d[0]||0,+d[1]||0])}
+const TS=()=>OR.tsol||[.45,.7,.58],TC=()=>S.ore==='copper'?100:400,econ=()=>({...M.ECON,price:S.price*OR.price.k,power:S.power,tc:S.tc,rc:S.ore==='copper'?S.tc*2.2046:0,tsol:S.tsol,ret:S.ret}),f=(k,v=S.x[k])=>v.toFixed(V[k].dp)+(V[k].unit?(V[k].unit[0]==='%'?'':' ')+V[k].unit:'');
+let R,O=null,ok='',cloud=[],ck='',FR=[],fk='',job=0,later=0;
+
+// controls
+const VN={},vn=k=>VN[k],names=()=>{for(const k in V){VN[k]=rich(V[k].name.replace('(Jg)','(⟦J_g⟧)').replace('(P80)','(⟦P_{80}⟧)'));V[k].name=V[k].name.replace(/ \((Jg|P80)\)/,'')}};names();
+const ctl=k=>`<label class="r" for="x-${k}"><span id="l-${k}">${vn(k)}</span><output id="o-${k}"></output><input type="range" id="x-${k}" min="${V[k].min}" max="${V[k].max}" step="${V[k].step}"></label>`;
+$('c-hero').innerHTML=['collector','jg','froth'].map(ctl).join('');
+$('circ').innerHTML=Object.entries(M.CIRCUITS).map(([k,c])=>`<option value="${k}">${c.name}</option>`).join('');
+$('c-circ').insertAdjacentHTML('beforeend',['frother','ph','p80','feed','head'].map(ctl).join('')+'<label class="r" for="price"><span data-price></span><output id="o-price"></output><input type="range" id="price" min="5000" max="15000" step="100"></label><label class="r" for="tc">Treatment charge<output id="o-tc"></output><input type="range" id="tc" min="-200" max="100" step="5"></label>');
+$('data').tBodies[0].innerHTML=SAMPLE.map((d,i)=>`<tr><td><input type="number" id="t${i}" min="0" step="0.5" aria-label="Time ${i+1}"></td><td><input type="number" id="r${i}" min="0" max="100" step="0.1" aria-label="Recovery ${i+1}"></td></tr>`).join('');
+const chips=(id,key,list)=>{$(id).innerHTML=list.map(([k,n])=>`<button data-k="${k}">${n}</button>`).join('');$(id).onclick=e=>{const b=e.target.closest('button');if(b){S[key]=b.dataset.k;update()}}};
+// Everything on the page that depends on the mineral
+function dress(){
+  const o=OR,w=words();MET={recovery:['Recovery','%',r=>r.recovery*100,1],grade:[w.G,U(),r=>M.shown(r.grade),o.gr.dp],margin:['Margin','$/t',r=>r.margin,2],energy:['Energy',o.eu.u,r=>r.energy.perCu*o.eu.k,o.eu.dp]};
+  for(const[e,t]of TW)e.innerHTML=t.replace(/\{(\w+)\}/g,(m,k)=>w[k]??m);
+  $('change').innerHTML=`Processing: ${o.name.toLowerCase()}. <u>Change</u>`;$('change').setAttribute('aria-label',`Processing ${o.name.toLowerCase()}. Change the mineral`);document.querySelector('[data-price]').textContent=(coal()?'Clean coal':o.id==='platinum'?'Basket':o.name)+' price';
+  const at=(id,a,b,c)=>{const e=$(id);e.min=a;e.max=b;e.step=c};for(const k in V){$('l-'+k).innerHTML=vn(k);at('x-'+k,V[k].min,V[k].max,V[k].step)}at('price',o.price.min,o.price.max,o.price.step);at('target',...o.target);at('tc',-200,TC(),5);at('tsol',TS()[0],TS()[1],.01);$('tc').closest('label').hidden=coal();$('p-grind').hidden=coal();
+  chips('sw','sweep',Object.keys(V).map(k=>[k,vn(k)]));const ml=Object.entries(MET).map(([k,v])=>[k,v[0]]);chips('tm','tm',ml);chips('hm','hm',ml);chips('ev','ev',Object.keys(EV).map(k=>[k,vn(k)]));$('obj').innerHTML=Object.entries(M.GOALS).map(([k,g])=>`<option value="${k}">${k==='energy'?'Lowest energy per '+o.eu.per:g.name}</option>`).join('');
+  terms();
+  SMP=S.ore==='copper'?SAMPLE:M.batch(M.base(),SAMPLE.map(d=>d[0])).map((q,i)=>[q.t,+Math.max(1,q.r*100+[-.6,.8,-.5,.9,-.7,.4,-.3,.2][i]).toFixed(1)]);
+}
+const fresh=()=>({x:M.base(),circ:OR.circ||'rscc',price:OR.price.base,tc:M.ECON.tc,tsol:TS()[2],ret:.4,target:OR.target[3],minrec:70,unit:'fl',node:'all'});
+function setOre(id,quiet){const was=S.ore;if(id!==was){S.mem[was]=JSON.parse(JSON.stringify(Object.fromEntries([...Object.keys(fresh()),'data'].map(k=>[k,S[k]]))))}
+  S.ore=id;OR=M.use(id);names();dress();Object.assign(S,fresh(),{data:SMP.map(d=>d.slice())});O=null;cloud=[];FR=[];ck=fk=ok='';job++;const m=S.mem[id];if(m&&!quiet)load({v:2,...m});if(quiet)return;KP={};fill();kin();update()}
+$('opts').innerHTML=Object.entries(M.ORES).map(([k,o])=>`<button data-k="${k}"><i style="background:${LOOK[k][0]}"></i><b>${o.name}</b><span>${LOOK[k][1]}</span></button>`).join('');
+const ask=()=>{$('opts').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',S.asked&&b.dataset.k===S.ore));$('ask').showModal()};$('change').onclick=ask;$('opts').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.asked=true;$('ask').close();if(b.dataset.k!==S.ore)setOre(b.dataset.k);else save()};$('ask').onclose=()=>{if(!S.asked){S.asked=true;save()}};
+$('nd').onclick=e=>{const b=e.target.closest('button');if(b){S.node=b.dataset.k;update()}};$('obj').onchange=e=>{S.obj=e.target.value;update()};
+for(const k in V)$('x-'+k).oninput=e=>{S.x[k]=+e.target.value;update()};
+for(const k of['price','power','co2','target','minrec','tc','tsol','ret'])$(k).oninput=e=>{S[k]=+e.target.value;update()};
+$('hold').onchange=e=>{S.hold=e.target.checked;update()};$('circ').onchange=e=>{S.circ=e.target.value;update()};
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const p=PRE[b.dataset.p](M.base());for(const k in p)p[k]=+cl(Math.round(p[k]/V[k].step)*V[k].step,V[k].min,V[k].max).toFixed(2);Object.assign(S.x,M.base(),p);if(b.dataset.p==='base'){const f=fresh();for(const k of['circ','price','tc','tsol','ret'])S[k]=f[k];S.power=.09}update()});
+SAMPLE.forEach((_,i)=>{for(const[j,p]of[[0,'t'],[1,'r']])$(p+i).oninput=e=>{S.data[i][j]=cl(+e.target.value||0,0,j?100:1e3);kin();save()}});
+const fill=()=>S.data.forEach((d,i)=>{$('t'+i).value=d[0];$('r'+i).value=d[1]});
+$('d-reset').onclick=()=>{S.data=SMP.map(d=>d.slice());fill();kin();save()};
+$('apply').onclick=()=>{if(O){Object.assign(S.x,O.x);update()}};
+const save=()=>{try{localStorage.setItem('flot1',JSON.stringify(S))}catch{}self.claude?.hot?.snapshot?.(()=>JSON.parse(JSON.stringify(S)))};
+
+// tooltip
+const tip=(e,t)=>{const b=$('tip');if(!t){b.style.display='none';return}b.textContent=t;b.style.display='block';b.style.left=cl(e.clientX+14,4,innerWidth-b.offsetWidth-6)+'px';b.style.top=cl(e.clientY-b.offsetHeight-12,4,innerHeight)+'px'};
+// axes
+function ticks(a,b,n=5){const w=(b-a)/n,p=10**Math.floor(Math.log10(w)),s=[1,2,2.5,5,10].find(q=>q*p>=w)*p,o=[];const i0=Math.ceil(a/s-1e-9);for(let i=0;s>0&&i<40&&(i0+i)*s<=b+s*1e-6;i++)o.push(+((i0+i)*s).toFixed(6));return o}
+function frame(id,xd,yd,xl,yl){const el=$(id),W=el.clientWidth,H=el.clientHeight,l=44,r=14,t=yl?24:12,b=42,X=v=>l+(v-xd[0])/(xd[1]-xd[0])*(W-l-r),Y=v=>H-b-(v-yd[0])/(yd[1]-yd[0])*(H-t-b);
+  const s=ticks(...yd).map(v=>`<line class="g" x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}"/><text class="m" x="${l-7}" y="${Y(v)+4}" text-anchor="end">${v}</text>`).join('')+ticks(...xd,W<400?4:6).map(v=>`<text class="m" x="${X(v)}" y="${H-b+18}" text-anchor="middle">${v}</text>`).join('')+`<text class="m" x="${(l+W-r)/2}" y="${H-4}" text-anchor="middle">${xl}</text>`+(yl?`<text class="m" x="0" y="11">${yl}</text>`:'');
+  return{el,W,H,l,r,t,b,X,Y,s}}
+const path=(p,F)=>'M'+p.map(q=>F.X(q[0]).toFixed(1)+' '+F.Y(q[1]).toFixed(1)).join('L');
+const span=(v,min)=>{let a=Math.min(...v),b=Math.max(...v);const p=Math.max((b-a)*.1,(min-(b-a))/2,0);return[a-p,b+p]};
+
+function kin(){
+  const d=S.data.map(q=>({t:q[0],r:q[1]/100})).filter(q=>q.t>0);
+  if(d.length<3){$('kin').innerHTML='<text x="0" y="30">Enter at least three times above zero.</text>';$('fits').innerHTML=$('p-kin').innerHTML='';return}
+  const fs=Object.keys(M.KIN).map(k=>M.fit(d,k)),best=fs.reduce((a,b)=>b.rmse<a.rmse?b:a),T=Math.max(...d.map(q=>q.t))*1.05;
+  const F=frame('kin',[0,T],[0,100],'Flotation time, min','Cumulative recovery, %');
+  F.el.innerHTML=F.s+fs.map(q=>`<path d="${path(Array.from({length:70},(_,i)=>[T*i/69,q.f(T*i/69)*100]),F)}" fill="none" stroke="${COL[q.id]}" stroke-width="2"/>`).join('')+d.map(q=>`<circle cx="${F.X(q.t)}" cy="${F.Y(q.r*100)}" r="5" fill="var(--ink)" stroke="var(--bg)" stroke-width="2"/>`).join('');
+  F.el.onpointermove=e=>{const t=cl((e.clientX-F.el.getBoundingClientRect().left-F.l)/(F.W-F.l-F.r)*T,0,T);tip(e,t.toFixed(1)+' min\n'+fs.map(q=>M.KIN[q.id].name+': '+pc(q.f(t))+'%').join('\n'))};F.el.onpointerleave=()=>tip();
+  $('kinkey').innerHTML=fs.map(q=>`<span><i style="background:${COL[q.id]}"></i>${M.KIN[q.id].name}</span>`).join('')+'<span>Dots: test data</span>';
+  $('fits').innerHTML=fs.map(q=>{const w=q===best?['<b>','</b>']:['',''];return`<tr><td data-l="Model">${w[0]}${M.KIN[q.id].name}${q===best?' (best fit)':''}${w[1]}</td><td data-l="Ultimate recovery">${pc(q.R)}%</td><td data-l="Rate constant, 1/min">${q.k.toFixed(3)}</td><td data-l="RMSE, points">${pc(q.rmse,2)}</td></tr>`}).join('');
+  const q=fs[0],lab=-Math.log(.1)/q.k,n=6,pl=n*(.1**(-1/n)-1)/q.k;
+  prob('p-kin','Problem: size the rougher from a batch test',`The batch test gives a rate constant of ${q.k.toFixed(3)} per minute. How long must pulp stay in a bank of ${n} mixed cells to reach 90% of the ultimate recovery?`,
+    [['Batch cell, all particles get the same time',String.raw`=t = -\frac{\ln(1 - 0.90)}{k} = ${lab.toFixed(1)}\ \mathrm{min}`],['Mixed cells in series, some pulp short-circuits',String.raw`=\tau = \frac{N}{k}\left[(1 - 0.90)^{-1/N} - 1\right] = ${pl.toFixed(1)}\ \mathrm{min}`]],`${pl.toFixed(1)} min, which is ${(pl/lab).toFixed(2)} times the laboratory time. A plant with different bubble flux or froth recovery needs a further correction.`);
+}
+
+const prob=(id,h,q,st,a)=>$(id).innerHTML=`<h3>${h}</h3><p>${rich(q)}</p><ul>${st.map(([n,e])=>`<li><span>${rich(n)}</span>${e[0]==='='?`<span class="eqn">${tex(e.slice(1),1)}</span>`:rich(e)}</li>`).join('')}</ul><p class="ans">${rich(a)}</p>`;
+const bars=(id,a,max)=>$(id).innerHTML=a.map(([n,v])=>`<div><span>${n}</span><span><i style="width:${v/max*100}%"></i></span><b>${pc(v)}%</b></div>`).join('');
+function flow(){
+  const c=M.CIRCUITS[S.circ],b=R.banks,has=k=>k in b,w=t=>cl(Math.sqrt(t/R.feed.t)*9,1.5,12).toFixed(1),lb=s=>`${s.t<100?s.t.toFixed(1):Math.round(s.t)} t/h, ${G(s.cu)}`;
+  const P={R:[190,230],S:[590,230],C:[190,80],RC:[590,80]};let o='',t='';
+  const ln=(d,s,col)=>o+=`<path d="${d}" fill="none" stroke="var(--${col})" stroke-width="${w(s.t)}" stroke-linejoin="round" marker-end="url(#a-${col})"/><path class="run" d="${d}" style="animation-duration:${(1.6-cl(s.t/R.feed.t,0,1)).toFixed(2)}s"/>`;
+  const tx=(x,y,n,s,a='middle')=>t+=`<text x="${x}" y="${y}" text-anchor="${a}" font-weight="700">${n}</text><text x="${x}" y="${y+16}" text-anchor="${a}">${lb(s)}</text>`;
+  const pr=(y,n,s)=>t+=`<text x="884" y="${y-6}" font-weight="700">${n}</text><text x="884" y="${y+11}">${Math.round(s.t)} t/h</text><text x="884" y="${y+27}">${G(s.cu)}</text>`;
+  ln('M10 262H180',R.feed,'ink');t+=`<text x="10" y="284" font-weight="700">Fresh feed</text><text x="10" y="300">${Math.round(R.feed.t)} t/h</text><text x="10" y="316">${G(R.feed.cu,V.head.dp)}</text>`;
+  if(has('C')){ln('M300 226V154',b.R.con,'c1');tx(312,206,'Rougher concentrate',b.R.con,'start');
+    ln('M186 118H130V248',b.C.tail,'c2');tx(120,180,'Cleaner tails',b.C.tail,'end');ln(`M414 112H${has('RC')?580:870}`,b.C.con,'c1');if(has('RC'))tx(500,82,'Cleaner concentrate',b.C.con)}
+  else ln('M300 226V112H870',b.R.con,'c1');
+  if(has('RC')){ln('M814 112H870',b.RC.con,'c1');ln('M700 148V180H312',b.RC.tail,'c2');t+=`<text x="520" y="170" text-anchor="middle"><tspan font-weight="700">Recleaner tails</tspan> ${lb(b.RC.tail)}</text>`}
+  ln(`M414 262H${has('S')?580:870}`,b.R.tail,'c2');if(has('S')){tx(500,284,'Rougher tails',b.R.tail);ln('M814 262H870',b.S.tail,'c2');ln('M700 298V345H150V276',b.S.con,'c1');t+=`<text x="440" y="368" text-anchor="middle"><tspan font-weight="700">Scavenger concentrate</tspan> ${lb(b.S.con)}</text>`}
+  pr(108,words().Con,R.con);pr(258,'Tailings',R.tail);
+  for(const k of c.order){const[x,y]=P[k],n=M.BANKS[k].n,cw=220/n;for(let i=0;i<n;i++)o+=`<rect x="${x+i*cw+1}" y="${y}" width="${cw-2}" height="64" rx="3" fill="#3b2440"/><rect x="${x+i*cw+1}" y="${y}" width="${cw-2}" height="${cl(S.x.froth*M.BANKS[k].f*.42,3,24)}" rx="3" fill="#e9a985"/>`;t+=`<text x="${x+110}" y="${y+48}" text-anchor="middle" style="fill:#fff;font-weight:700;font-size:15px">${M.BANKS[k].name}</text>`}
+  $('flow').innerHTML='<defs>'+['ink','c1','c2'].map(k=>`<marker id="a-${k}" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="16" refX="5" refY="8" orient="auto"><path d="M0 0L14 8L0 16z" fill="var(--${k})"/></marker>`).join('')+'</defs>'+o+t;
+  $('banks').innerHTML=c.order.map(k=>{const q=b[k],h=['Bank','Feed, t/h','Feed solids, %','Feed, '+U(),words().Con+', '+U(),'Stage recovery, %','Residence time, min','Froth recovery, %'];return'<tr>'+[M.BANKS[k].name,Math.round(q.feed.t),pc(q.feed.sol,0),G(q.feed.cu,V.head.dp).replace(/[^\d.,].*/,''),gn(q.con.cu,OR.gr.dp),pc(q.con.cuT/q.feed.cuT),q.tau.toFixed(1),pc(q.h.rf,0)].map((v,i)=>`<td data-l="${h[i]}">${v}</td>`).join('')+'</tr>'}).join('');
+  $('closure').textContent=`The rougher treats ${(b.R.feed.t/R.feed.t).toFixed(2)} times the fresh feed.`;
+  bars('mk',M.SP.map((n,i)=>[n,R.con.m[i]/R.con.t]),1);
+  const g=M.feedOf(S.x).g;bars('loss',M.SP.map((n,i)=>[i===3?(coal()?'Locked in shale':'Locked in gangue'):n,R.tail.m[i]*g[i]/R.feed.cuT]).filter((_,i)=>i!==2),Math.max(.1,1-R.recovery));
+}
+
+// whole plant: every unit from the crusher to the dam, with flotation as one of them
+const UNIT={cr:['Breaks run-of-mine rock to about 100 mm so that the SAG mill can take it.',String.raw`W = K_2\,S_c\,4\,M_{ic}\left(x_2^{\,f(x_2)} - x_1^{\,f(x_1)}\right)`],
+ sag:['Tumbles rock with a few large steel balls. The rock helps to break itself.',String.raw`W_a = 0.95 \times 4\,M_{ia}\left(x_2^{\,f(x_2)} - x_1^{\,f(x_1)}\right)`],
+ pc:['Breaks the hard pebbles that build up in the SAG mill, then sends them back.',String.raw`W = K_2\,4\,M_{ic}\left(x_2^{\,f(x_2)} - x_1^{\,f(x_1)}\right)`],
+ cy:['Spins the slurry. Fine particles leave at the top for flotation and coarse ones return to the ball mill.',String.raw`\mathrm{CL} = \frac{U}{O} = 2.5`],
+ bm:['Grinds coarse particles with steel balls until the mineral is freed from the rock. The equation covers grinding below 750 µm; the power also includes finishing the SAG mill product from 2 mm.',String.raw`W_b = 4\,M_{ib}\left(x_3^{\,f(x_3)} - x_2^{\,f(x_2)}\right)`],
+ fl:['Separates the wanted mineral from waste with air bubbles. In an ore plant it is the only unit that raises the grade.',String.raw`k = P\,S_b\,R_f`],
+ sc:['Splits the coal by size with water. Fines go to flotation and coarse coal goes to the dense-medium cyclone.',String.raw`F_{\mathrm{fines}} = 0.20\,F_{\mathrm{raw}}`],
+ dm:['Separates coarse coal from stone by density in a heavy liquid of water and magnetite. Coal floats out at the top and stone leaves below. Magnetite recovery is not modelled.',String.raw`M_{\mathrm{clean}} = \frac{0.92\,(1 - a_f)\,M}{1 - 0.10}`],
+ ct:['Lets concentrate settle so that clear water overflows and can be reused.',String.raw`W_{\mathrm{under}} = M_s\,\frac{1 - x_u}{x_u}`],
+ fi:['Presses out most of the remaining water so that the concentrate can be shipped.',String.raw`W_{\mathrm{cake}} = M_s\,\frac{m}{1 - m}`],
+ tt:['Settles the waste and recovers most of the plant\'s water before it goes to the dam.',String.raw`W_{\mathrm{under}} = M_s\,\frac{1 - x_u}{x_u}`],
+ td:['Stores the waste rock for good. Some water returns and the rest is held in the solids or evaporates.',String.raw`W_{\mathrm{lost}} = (1 - r)\,W_{\mathrm{under}}`],
+ pw:['Collects all recovered water, tops it up with make-up water and feeds the mills and cells.',String.raw`W_{\mathrm{make\text{-}up}} = W_{\mathrm{used}} - W_{\mathrm{recovered}}`]};
+const BOX={cr:[118,72,86,72],sag:[372,68,126,84],pc:[384,216,84,54],cy:[592,56,76,92],bm:[566,214,128,60],fl:[768,44,204,122],tt:[768,254,130,58],ct:[1030,66,104,56],fi:[1034,214,96,54],td:[740,404,146,60],pw:[372,404,156,60]};
+const CUNIT={cr:['Breaks raw coal from about 300 mm to 50 mm.',String.raw`W = 10\,W_i\left(\frac{1}{\sqrt{P_{80}}} - \frac{1}{\sqrt{F_{80}}}\right)`]},CBOX={sc:[372,68,126,84],dm:[372,214,126,66]};
+function plant(){
+  const s=R.plant.s,F=S.x.feed,n0=v=>v<100?v.toFixed(1):Math.round(v).toLocaleString('en-US'),wd=q=>cl(Math.sqrt((q.t+q.w)/F)*4.4,1.5,11).toFixed(1);let o='',t='',b='';
+  const ln=(d,q,c)=>o+=`<path d="${d}" fill="none" stroke="var(--${c})" stroke-width="${wd(q)}" stroke-linejoin="round" marker-end="url(#p-${c})"/><path class="run" d="${d}" style="animation-duration:${(1.7-cl((q.t+q.w)/F/4,0,1)).toFixed(2)}s"/>`;
+  const tx=(x,y,h,l,a='middle')=>t+=`<text x="${x}" y="${y}" text-anchor="${a}" class="h">${h}</text>`+l.map((v,i)=>`<text x="${x}" y="${y+15*(i+1)}" text-anchor="${a}">${v}</text>`).join('');
+  const T=q=>n0(q.t)+' t/h',W=q=>n0(q.w)+' t/h water',Gq=q=>G(q.cuT/q.t),cc=coal(),wd_=words();
+  ln('M14 108H106',s.ore,'ink');tx(8,130,wd_.Ore,[T(s.ore),Gq(s.ore)],'start');ln('M208 108H360',s.ore,'ink');
+  if(cc){ln('M435 154V202',s.coarse,'ink');tx(425,176,'Coarse',[T(s.coarse)],'end');ln('M500 98H756',s.over,'ink');tx(628,66,'Fines',[T(s.over)]);ln('M500 232H576',s.clean,'c1');tx(588,228,'Coarse clean coal',[T(s.clean)+', '+Gq(s.clean)],'start');ln('M500 262H576',s.reject,'c2');tx(588,264,'Rejects',[T(s.reject)],'start')}else{
+  ln('M410 154V204',s.pebbles,'ink');ln('M380 243H340V134H360',s.pebbles,'ink');tx(332,236,'Pebbles',[T(s.pebbles)],'end');
+  ln('M500 98H580',s.sagOut,'ink');ln('M630 152V202',s.cycUnder,'ink');tx(640,172,'Coarse',[T(s.cycUnder)],'start');ln('M562 244H536V130H580',s.millOut,'ink');
+  ln('M672 86H756',s.over,'ink');tx(713,56,'Fines',[T(s.over)])}
+  ln('M976 92H1018',s.con,'c1');ln('M1082 126V202',s.conUnder,'c1');ln('M1082 272V322',s.cake,'c1');tx(1082,350,cc?'Fine clean coal':'Concentrate',[T(s.cake),Gq(s.cake)]);
+  ln('M833 170V242',s.tail,'c2');tx(845,196,'Tailings',[T(s.tail),Gq(s.tail)],'start');ln('M808 316V392',s.under,'c2');tx(820,346,'Thickened tailings',[pc(s.under.t/(s.under.t+s.under.w),0)+'% solids'],'start');
+  ln('M764 294H510V392',s.tailOver,'c3');ln('M736 434H540',s.ret,'c3');ln('M1026 108H1008V500H450V476',{t:0,w:s.conOver.w+s.filtrate.w},'c3');if(s.filtrate.w>0)o+=`<path d="M1030 241H1008" stroke="var(--c3)" stroke-width="2"/>`;
+  ln('M262 434H360',s.makeup,'c3');tx(252,426,'Make-up',[n0(s.makeup.w)+' t/h'],'end');
+  if(cc){ln('M392 400V318H340V134H360',{t:0,w:s.sump.w+s.rinse.w},'c3');tx(330,300,'Water to screen and rinse',[n0(s.sump.w+s.rinse.w)+' t/h'],'end')}else{ln('M484 400V164',{t:0,w:s.sagWater.w+s.millWater.w+s.sump.w},'c3');tx(476,330,'Water to grinding',[n0(s.sagWater.w+s.millWater.w+s.sump.w)+' t/h'],'end')}
+  if(s.dilution.w>0){ln('M532 418H716V146H756',s.dilution,'c3');tx(706,356,'Dilution',[n0(s.dilution.w)+' t/h'],'end')}
+  tx(634,310,'Recovered water',[n0(s.tailOver.w)+' t/h']);tx(618,452,'Dam return',[n0(s.ret.w)+' t/h']);ln('M890 434H932',{t:0,w:s.dam.w},'c3');tx(942,430,'Lost',[n0(s.dam.w)+' t/h'],'start');
+  tx(740,520,cc?'Water from clean coal':'Water from concentrate',[n0(s.conOver.w+s.filtrate.w)+' t/h']);
+  const sh={cr:(x,y,w,h)=>`<path d="M${x} ${y}h${w}l-18 ${h}h-${w-36}z"/>`,cy:(x,y,w,h)=>`<path d="M${x} ${y}h${w}v30l-${w/2-7} ${h-30}h-14l-${w/2-7}-${h-30}z"/>`,tt:(x,y,w,h)=>`<path d="M${x} ${y}h${w}v${h-22}l-${w/2-8} 22h-16l-${w/2-8}-22z"/>`,td:(x,y,w,h)=>`<path d="M${x} ${y+h}l22-${h}h${w-44}l22 ${h}z"/>`};sh.ct=sh.tt;
+  for(const u of R.plant.units){const[x,y,w,h]=(cc&&CBOX[u.id])||BOX[u.id],nm=u.name.split(' '),ro=u.id==='sag'||u.id==='bm';
+    let g=(sh[u.id]||((x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${ro?14:4}"/>`))(x,y,w,h);
+    if(u.id==='fl')g+=[0,1,2,3,4,5].map(i=>`<rect x="${x+10+i*31}" y="${y+46}" width="28" height="64" rx="3" style="fill:#54334f"/><rect x="${x+10+i*31}" y="${y+46}" width="28" height="14" rx="3" style="fill:#e9a985"/>`+[0,1].map(j=>`<circle class="up" style="animation-delay:-${(i*.7+j*1.3)%2.4}s" cx="${x+19+i*31+j*10}" cy="${y+100}" r="2.6"/>`).join('')).join('');
+    if(ro)g+=`<g class="spin" style="transform-origin:${x+w/2}px ${y+h-(h<70?17:20)}px">${[0,1,2,3,4].map(i=>`<circle cx="${x+w/2+(h<70?9:15)*Math.cos(i*1.257)}" cy="${y+h-(h<70?17:20)+(h<70?9:15)*Math.sin(i*1.257)}" r="3.2" style="fill:#e9a985"/>`).join('')}</g>`;
+    if(u.id==='tt'||u.id==='ct'||u.id==='pw')g+=`<rect x="${x}" y="${y}" width="${w}" height="9" style="fill:var(--c3)"/>`;
+    const cx=x+w/2,two=nm.length>1&&u.id!=='sag'&&u.id!=='bm',ty=u.id==='fl'?y+30:ro?y+22:u.id==='cy'?y+24:u.id==='pw'?y+30:two?y+h/2-(u.id==='tt'||u.id==='ct'?4:2):y+h/2+5;
+    b+=`<g class="unit" data-k="${u.id}" ${S.unit===u.id?'data-on':''}>${g}`+(two?[u.id==='pw'?'Process':nm[0],u.id==='pw'?'water tank':nm.slice(1).join(' ')].map((v,i)=>`<text x="${cx}" y="${ty+i*15}">${v}</text>`).join(''):`<text x="${cx}" y="${ty}" ${u.id==='fl'?'style="font-size:20px"':''}>${u.name}</text>`)+'</g>'}
+  $('pf').innerHTML='<defs>'+['ink','c1','c2','c3'].map(k=>`<marker id="p-${k}" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="16" refX="4" refY="8" orient="auto"><path d="M0 0L13 8L0 16z" fill="var(--${k})"/></marker>`).join('')+'</defs>'+o+b+t;
+  $('pu').innerHTML=R.plant.units.map(u=>`<button data-k="${u.id}" aria-pressed="${u.id===(R.plant.units.some(q=>q.id===S.unit)?S.unit:'fl')}">${u.name}</button>`).join('');
+  const u=(R.plant.units.find(q=>q.id===S.unit)||R.plant.units.find(q=>q.id==='fl')),ut=(cc&&CUNIT[u.id])||UNIT[u.id],kw=R.plant.kw[u.id],H=['Stream','Solids, t/h','Water, t/h','Solids, %',wd_.Mass],nz=v=>v<100?v.toFixed(1):n0(v),tr=([n,q],c='')=>`<tr class="${c}">`+[n,nz(q.t),nz(q.w),q.t?pc(q.t/(q.t+q.w)):'0.0',mm(q.cuT)].map((v,i)=>`<td data-l="${H[i]}">${v}</td>`).join('')+'</tr>',sm=a=>a.reduce((p,[,q])=>({t:p.t+q.t,w:p.w+q.w,cuT:p.cuT+q.cuT}),{t:0,w:0,cuT:0});
+  $('pd').innerHTML=`<div><h3 style="font-size:24px">${u.name}</h3><p>${ut[0]}</p><span class="eqn" style="font-size:18px">${tex(ut[1],1)}</span><p><b>${kw?`${n0(kw)} kW, ${pc(kw/R.energy.total,kw/R.energy.total<.1?1:0)}% of plant power`:'Power is small and not modelled'}</b></p>${u.id==='fl'?'<p><a href="#circuit"><b>Open the cells inside this unit</b></a></p>':''}</div><div><table class="stack"><thead><tr>${H.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody><tr class="hd"><td colspan="5">In</td></tr>${u.in.map(q=>tr(q)).join('')}${u.in.length>1?tr(['Total in',sm(u.in)],'sum'):''}<tr class="hd"><td colspan="5">Out</td></tr>${u.out.map(q=>tr(q)).join('')}${u.out.length>1?tr(['Total out',sm(u.out)],'sum'):''}</tbody></table></div>`;
+  $('ps').innerHTML=[[cc?'Fine clean coal made':'Concentrate made',n0(s.cake.t*24),'t/day'],cc?['Coarse clean coal made',n0(s.clean.t*24),'t/day']:OR.price.k>1?[cap(OR.id==='platinum'?'PGMs':OR.metal)+' in concentrate',Math.round(s.cake.cuT*24*OR.price.k).toLocaleString('en-US'),'oz/day']:[OR.name+' in concentrate',n0(s.cake.cuT*24),'t/day'],['Make-up water',R.plant.makeup.toFixed(2),'m³/'+wd_.t_raw],['Water reused',pc(R.plant.reuse,0),'%'],['Electricity',R.energy.perOre.toFixed(1),'kWh/'+wd_.t_raw]].map(q=>`<div><dt>${q[0]}</dt><dd>${q[1]} <small>${q[2]}</small></dd></div>`).join('');
+  $('pn').textContent=`Largest gap between in and out at any unit, for solids, water or ${wd_.metal_c}: ${R.plant.closure<1e-6?'less than 0.0001':(R.plant.closure*100).toFixed(4)}%. Flotation keeps ${pc(R.recovery)}% of the ${wd_.metal_c}${cc?' in the fines':''} in ${pc(R.pull)}% of the ${cc?'fines':'ore'} mass.`;
+}
+// Hover card: limits, pros and cons of each unit, from the equipment list shared with the plant simulator
+{const c=$('card'),q=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'),hide=()=>c.style.display='none';$('pf').addEventListener('pointerover',e=>{const g=e.target.closest('.unit');if(!g||e.pointerType==='touch')return hide();const co=S.ore==='coal',E=Equip[{cr:co?'sizer':'gyratory',sag:'sag',pc:'conesh',cy:'cyclone',bm:'ball',fl:'mech',ct:'thhr',tt:'thhr',fi:co?'sbowl':'press',td:'dam',pw:'pwt',sc:'deslime',dm:'dmc'}[g.dataset.k]];if(!E)return hide();c.innerHTML=`<h3>${q(E.n)}</h3><p>${q(E.d)}</p><dl>${E.sp.map(([a,b])=>`<dt>${q(a)}</dt><dd>${q(b)}</dd>`).join('')}</dl><div>${[['Pros',E.pro],['Cons',E.con]].map(([t,a])=>`<span><b>${t}</b><ul>${a.map(v=>`<li>${q(v)}</li>`).join('')}</ul></span>`).join('')}</div>`;c.style.display='block';const r=g.getBoundingClientRect(),w=c.offsetWidth,h=c.offsetHeight,W=document.documentElement.clientWidth;let x=r.right+12;if(x+w>W-8)x=r.left-w-12;x=Math.max(8,Math.min(W-w-8,x));c.style.left=x+'px';c.style.top=Math.max(8,Math.min(innerHeight-h-8,r.top+r.height/2-h/2))+'px'});$('pf').addEventListener('pointerleave',hide);addEventListener('scroll',hide,{passive:true})}
+$('pf').onclick=e=>{const g=e.target.closest('.unit');if(g){S.unit=g.dataset.k;plant()}};$('pu').onclick=e=>{const g=e.target.closest('button');if(g){S.unit=g.dataset.k;plant();$('pu').querySelector(`[data-k=${S.unit}]`).focus()}};
+
+let sw=[];
+const mny=v=>(v<0?'−$':'$')+Math.abs(v).toLocaleString('en-US',{maximumFractionDigits:0});
+function curves(k,list){
+  const v=V[k],n=40,e=econ(),pts=Array.from({length:n+1},(_,i)=>{const q=v.min+(v.max-v.min)*i/n;return{q,r:M.run({...S.x,[k]:q},S.circ,e)}});
+  for(const[id,nm,g,dp,min]of list){const F=frame(id,[v.min,v.max],span(pts.map(p=>g(p.r)),min),v.name+(v.unit?', '+v.unit:'')),cx=F.X(S.x[k]),cy=F.Y(g(R));
+    F.el.innerHTML=F.s+`<path d="${path(pts.map(p=>[p.q,g(p.r)]),F)}" fill="none" stroke="var(--c1)" stroke-width="2.5"/><line x1="${cx}" x2="${cx}" y1="${F.t}" y2="${F.H-F.b}" stroke="var(--mute)" stroke-dasharray="3 4"/><circle cx="${cx}" cy="${cy}" r="6" fill="var(--ink)" stroke="var(--bg)" stroke-width="2"/><text x="${cx>F.W*.6?cx-10:cx+10}" y="${cy<F.t+22?cy+22:cy-10}" text-anchor="${cx>F.W*.6?'end':'start'}" font-weight="700">${g(R).toFixed(dp)}</text>`;
+    F.el.setAttribute('role','img');F.el.setAttribute('aria-label',`${nm} against ${v.name}`);
+    F.el.onpointermove=ev=>{const p=pts[Math.round(cl((ev.clientX-F.el.getBoundingClientRect().left-F.l)/(F.W-F.l-F.r),0,1)*n)];tip(ev,`${v.name} ${f(k,p.q)}\nRecovery ${pc(p.r.recovery)}%\n${MET.grade[0]} ${G(p.r.grade)}\nMargin $${p.r.margin.toFixed(2)}/t\nEnergy ${p.r.energy.perOre.toFixed(1)} kWh/${words().t_raw}, ${eu(p.r.energy.perCu)} ${OR.eu.u}`)};F.el.onpointerleave=()=>tip()}
+  return pts}
+const top_=(p,g)=>p.reduce((a,b)=>g(b.r)>g(a.r)?b:a);
+function sweep(){
+  const k=S.sweep,v=V[k];sw=curves(k,[['s-r','Recovery',MET.recovery[2],1,4],['s-g',MET.grade[0],MET.grade[2],OR.gr.dp,coal()?4:OR.G*OR.gr.k*.115],['s-m','Margin',MET.margin[2],2,3]]);
+  const a=top_(sw,MET.recovery[2]),b=top_(sw,r=>r.grade),c=top_(sw,MET.margin[2]);
+  $('say').textContent=`${v.name}: recovery peaks at ${pc(a.r.recovery)}% near ${f(k,a.q)}, ${coal()?'ash is lowest at':'grade at'} ${G(b.r.grade)} near ${f(k,b.q)}, and margin ${coal()?'peaks ':''}at $${c.r.margin.toFixed(2)}/t near ${f(k,c.q)}.`;
+  $('swh').innerHTML=[v.name+(v.unit?', '+v.unit:''),'Recovery, %',words().Gu,'Margin, $/t',OR.eu.u].map(h=>`<th>${h}</th>`).join('');
+  $('swt').innerHTML=sw.filter((_,i)=>i%4===0).map(p=>`<tr><td>${p.q.toFixed(V[k].dp)}</td><td>${pc(p.r.recovery)}</td><td>${gn(p.r.grade,OR.gr.dp)}</td><td>${p.r.margin.toFixed(2)}</td><td>${eu(p.r.energy.perCu)}</td></tr>`).join('');
+  const lo=S.x.collector,hi=Math.min(V.collector.max,Math.round(lo*1.5)),q=M.run({...S.x,collector:hi},S.circ,econ()),d=q.margin-R.margin;
+  prob('p-dose','Problem: a dosing pump runs 50% high',`Collector should be ${f('collector',lo)}, but a faulty pump delivers ${f('collector',hi)}. What does a day of this cost?`,
+    [['Recovery',`${pc(R.recovery)}% to ${pc(q.recovery)}%`],[coal()?'Ash, as more waste floats':OR.ph[1]?`Grade, as ${low(OR.junk)} starts to float`:'Grade, as more waste floats',`${G(R.grade)} to ${G(q.grade)}`],['Margin',`$${R.margin.toFixed(2)} to $${q.margin.toFixed(2)} per tonne of ${words().fed}`],['Over 24 hours',`${(d<0?'−$':'$')+Math.abs(d).toFixed(2)} × ${S.x.feed} t/h × 24 h`]],
+    hi===lo?'Collector is already at the top of its range. Lower it to try this problem.':d<0?`About ${mny(-d*S.x.feed*24)} lost per day. The extra reagent itself is only ${mny((hi-lo)/1000*M.ECON.collector*S.x.feed*24)} of that.`:`Nothing is lost: at these settings the extra collector adds about ${mny(d*S.x.feed*24)} per day, so the circuit was underdosed.`);
+}
+function balance(){
+  const b=R.banks,ks=M.CIRCUITS[S.circ].order,n1=v=>v<100?v.toFixed(1):Math.round(v).toLocaleString('en-US');if(S.node!=='all'&&!b[S.node])S.node='all';
+  $('nd').innerHTML=[['all','Whole circuit'],...ks.map(k=>[k,M.BANKS[k].name])].map(([k,n])=>`<button data-k="${k}" aria-pressed="${k===S.node}">${n}</button>`).join('');
+  const W=w=>({t:0,w,q:w,cuT:0}),to=M.CIRCUITS[S.circ].to,I=[],U_=[];
+  if(S.node==='all'){I.push(['Fresh feed',R.feed],['Dilution water',W(R.dilution)]);U_.push(['Final '+words().con,R.con],['Final tailings',R.tail])}
+  else{const k=S.node;if(k==='R')I.push(['Fresh feed',R.feed]);for(const j of ks){if(to[j].c===k)I.push([M.BANKS[j].name+' concentrate',b[j].con]);if(to[j].t===k)I.push([M.BANKS[j].name+' tailings',b[j].tail])}if(M.BANKS[k].sol)I.push(['Dilution water',W(b[k].dil)]);U_.push(['Concentrate',b[k].con],['Tailings',b[k].tail])}
+  const sum=a=>a.reduce((s,[,q])=>({t:s.t+q.t,w:s.w+q.w,q:s.q+q.q,cuT:s.cuT+q.cuT}),{t:0,w:0,q:0,cuT:0}),H=['Stream','Solids, t/h','Water, t/h','Slurry, m³/h','Solids, %',words().Gu,words().Mass];
+  const row=([n,q],c='')=>`<tr class="${c}">`+[n,n1(q.t),n1(q.w),n1(q.q),pc(q.t/(q.t+q.w||1)),q.t?(v=>v.toFixed(v<1?3:v<100?1:0))(M.shown(q.cuT/q.t)):'–',mm(q.cuT)].map((v,i)=>`<td data-l="${H[i]}">${v}</td>`).join('')+'</tr>';
+  const si=sum(I),so=sum(U_);$('bal').tBodies[0].innerHTML='<tr class="hd"><td colspan="7">In</td></tr>'+I.map(q=>row(q)).join('')+row(['Total in',si],'sum')+'<tr class="hd"><td colspan="7">Out</td></tr>'+U_.map(q=>row(q)).join('')+row(['Total out',so],'sum');
+  const e=Math.max(Math.abs(si.t-so.t)/si.t,Math.abs(si.w-so.w)/si.w,Math.abs(si.cuT-so.cuT)/si.cuT)*100;$('balnote').textContent=`Largest difference between in and out, for solids, water or ${words().metal_c}: ${e<1e-4?'less than 0.0001':e.toFixed(4)}%.`;
+  const F=R.feed.cu,C=R.con.cu,T=R.tail.cu,y=(F-T)/(C-T),d3=OR.gr.k>100?2:3,ux=U().replace('%','\\%');
+  prob('p-two','Problem: recovery from three assays',`The sampler reports feed at ${G(F,d3)}, ${words().con} at ${G(C,2)} and tailings at ${G(T,d3)}. No ${words().con} weighing is available. Find the ${words().con} tonnage and recovery${coal()?' of combustible matter':''}.`,
+    [['Mass pull, from the solids and '+(coal()?'ash':OR.metal)+' balances',String.raw`=\frac{C}{F} = \frac{f - t}{c - t} = \frac{${gn(F,d3)} - ${gn(T,d3)}}{${gn(C,2)} - ${gn(T,d3)}} = ${pc(y,2)}\%`],[words().Con,String.raw`=C = ${(y).toFixed(4)} \times ${S.x.feed} = ${(y*S.x.feed).toFixed(1)}\ \mathrm{t/h}`],['Recovery',String.raw`=R = \frac{C}{F}\cdot${coal()?'\\frac{100 - c}{100 - f}':'\\frac{c}{f}'} = ${pc(y*C/F)}\%`]],`${pc(y*C/F)}% recovery, matching the simulator's ${pc(R.recovery)}%.`);
+  const sc=b.S?b.S.con:null,ct=b.C?b.C.tail:null,rt=(sc?sc.t:0)+(ct?ct.t:0);
+  prob('p-circ','Problem: how much goes round again?',`The rougher was sized for ${S.x.feed} t/h of fresh ${coal()?'fines':'ore'}, but it also receives the recycles. Find the circulating load.`,
+    [['Scavenger concentrate',sc?n1(sc.t)+' t/h':'None in this layout'],['Cleaner tailings',ct?n1(ct.t)+' t/h':'None in this layout'],['Rougher feed',`${S.x.feed} + ${n1(rt)} = ${n1(b.R.feed.t)} t/h`]],rt?`${pc(rt/R.feed.t,0)}% circulating load. Pulp now spends ${b.R.tau.toFixed(1)} min in the rougher.`:'Zero. This layout has no recycle.');
+  const tn=v=>n1(v).replace(/,/g,'{,}'),ps=R.plant.s,x=S.tsol;
+  prob('p-water','Problem: how much new water is needed?',`Tailings are thickened to ${pc(x,0)}% solids and ${pc(S.ret,0)}% of the water sent to the dam comes back. ${coal()?'Fine clean coal is filtered to 22% moisture. Coarse clean coal and rejects carry water away, and raw coal':'Concentrate is filtered to 9% moisture. The ore'} brings in some water of its own. Find the make-up for the whole plant.`,
+    [['Water sent to the dam',String.raw`=${tn(R.tail.t)} \times \frac{${(1-x).toFixed(2)}}{${x.toFixed(2)}} = ${tn(ps.under.w)}\ \mathrm{t/h}`],['Lost there',String.raw`=${tn(ps.under.w)} \times (1 - ${S.ret.toFixed(2)}) = ${tn(ps.dam.w)}\ \mathrm{t/h}`],['Kept in filter cake',String.raw`=${tn(R.con.t)} \times \frac{${coal()?.22:'0.09'}}{${coal()?.78:'0.91'}} = ${tn(ps.cake.w)}\ \mathrm{t/h}`],...(coal()?[['In coarse clean coal (8% moisture) and rejects (12%)',`${n1(ps.clean.w+ps.reject.w)} t/h`]]:[]),[coal()?'Arriving in raw coal':'Arriving in the ore',`${n1(ps.ore.w)} t/h`],['Make-up',String.raw`=${tn(ps.dam.w)} + ${tn(ps.cake.w)}${coal()?' + '+tn(ps.clean.w+ps.reject.w):''} - ${tn(ps.ore.w)} = ${tn(ps.makeup.w)}\ \mathrm{t/h}`]],`${n1(ps.makeup.w)} m³/h, or ${R.plant.makeup.toFixed(2)} m³ per tonne of ${coal()?'raw coal':'ore'}. ${pc(R.plant.reuse,0)}% of the water used is recycled.`);
+}
+function energy(){
+  const E=R.energy,k=S.ev,kw=E.kw,u=[['Crushers',kw.crushing],['SAG mill',kw.sag],['Ball mill',kw.ball],['Flotation impellers',kw.agitation],['Flotation blowers',kw.air],[coal()?'Pumps, including dense medium':'Pumps',kw.pumping]].filter(q=>q[1]>0);
+  $('est').innerHTML=[[coal()?'Per tonne of raw coal':'Per tonne of ore',E.perOre.toFixed(1),'kWh/t'],['Per '+OR.eu.per,eu(E.perCu),OR.eu.u.split(' ')[0]],['Total power',(E.total/1000).toFixed(1),'MW'],OR.eu.k===1&&!coal()?['Carbon from electricity',(E.perCu*S.co2/1000).toFixed(2),'t CO₂/t '+OR.sym]:['Carbon from electricity',(v=>v.toFixed(v<10?1:0))(E.perCu*OR.eu.k*S.co2),'kg CO₂/'+OR.eu.u.slice(4)]].map(q=>`<div><dt>${q[0]}</dt><dd>${q[1]} <small>${q[2]}</small></dd></div>`).join('');
+  $('ebar').innerHTML=u.map(([n,v])=>`<div><span>${n}, ${Math.round(v).toLocaleString('en-US')}</span><span><i style="width:${v/E.total*100}%"></i></span><b>${pc(v/E.total)}%</b></div>`).join('');
+  const p=curves(k,[['e-o','Energy per tonne of ore',r=>r.energy.perOre,1,coal()?.4:2],['e-c','Energy per '+OR.eu.per,r=>r.energy.perCu*OR.eu.k,OR.eu.dp,OR.eScale*5*OR.eu.k],['e-m','Margin',r=>r.margin,2,3]]),a=top_(p,r=>-r.energy.perCu),m=top_(p,r=>r.margin);
+  $('esay').textContent=`${V[k].name}: energy per ${OR.eu.per} is lowest near ${f(k,a.q)}, at ${eu(a.r.energy.perCu)} kWh. Margin is highest near ${f(k,m.q)}, where it takes ${eu(m.r.energy.perCu)} kWh.`;
+  const c=S.x.p80>=70?S.x.p80:S.x.p80+20,d=c-20,e=econ(),A=M.run({...S.x,p80:c},S.circ,e),B=M.run({...S.x,p80:d},S.circ,e),t=S.x.feed,pw=B.energy.total-A.energy.total,cu=B.con.cuT-A.con.cuT,rv=(B.nsr-A.nsr)*t,en=(B.cost.energy-A.cost.energy)*t,net=(B.margin-A.margin)*t;
+  prob('p-grind','Problem: is a finer grind worth the power?',`The mill could grind to ${d} µm instead of ${c} µm at the same throughput. Does the extra ${OR.metal} pay for the electricity?`,
+    [['Extra power',`${(pw/1000).toFixed(2)} MW, costing ${mny(en)} per hour`],[`Change in ${OR.metal} recovered`,`${cu<0?'−':'+'}${(Math.abs(cu)*OR.mu.k).toFixed(OR.mu.k>1?1:3)} ${OR.mu.u}`],['Change in sales value, including grade',`${mny(rv)} per hour`]],net>0?`Yes. It gains ${mny(net)} per hour after energy and about ${mny((B.cost.reagents-A.cost.reagents)*t)} of extra reagents, if the mill has the spare power.`:`No. It loses ${mny(-net)} per hour once energy is paid for.`);
+  const b=M.BANKS.R,ar=b.v/b.z,Q=S.x.jg/100*ar*b.n,rh=R.banks.R.feed.rho,dp=+(rh.toFixed(2)*9.81*b.z*.85+M.DUTY.airLoss).toFixed(1),rt=(101.3+dp)/101.3,bp=Math.round(M.blow(+Q.toFixed(2),dp));
+  prob('p-air','Problem: size the rougher blower',`${b.n} rougher cells of ${b.v} m³, each ${b.z} m deep, need a superficial air rate of ${f('jg')}. Find the blower power.`,
+    [['Cell area',String.raw`=A = \frac{V}{h} = \frac{${b.v}}{${b.z}} = ${ar.toFixed(0)}\ \mathrm{m^2}`],['Air flow',String.raw`=Q = J_g A N = ${(S.x.jg/100).toFixed(4)} \times ${ar.toFixed(0)} \times ${b.n} = ${Q.toFixed(2)}\ \mathrm{m^3/s}`],['Pressure, pulp head plus 20 kPa of losses',String.raw`=\Delta P = \rho g h(1 - \varepsilon) + 20 = ${rh.toFixed(2)} \times 9.81 \times ${b.z} \times 0.85 + 20 = ${dp.toFixed(1)}\ \mathrm{kPa}`],['Blower power, adiabatic compression',String.raw`=P = \frac{\gamma}{\gamma - 1}\,\frac{p_1 Q}{\eta}\left[\left(\frac{p_1 + \Delta P}{p_1}\right)^{(\gamma - 1)/\gamma} - 1\right]`],['With 101.3 kPa inlet air and 65% efficiency',String.raw`=P = 3.5 \times \frac{101.3 \times ${Q.toFixed(2)}}{0.65}\left[${rt.toFixed(4)}^{0.2857} - 1\right] = ${bp}\ \mathrm{kW}`]],`${bp} kW. Treating air as incompressible would give ${Math.round(Q*dp/M.DUTY.blower)} kW, which is too high.`);
+}
+$('csv').onclick=async e=>{const b=e.target,t=[`value,recovery_pct,${MET.grade[0].toLowerCase()} (${U()}),margin_usd_per_t,kwh_per_t_ore,${OR.eu.u}`,...sw.map(p=>[p.q.toFixed(3),pc(p.r.recovery,2),gn(p.r.grade,2),p.r.margin.toFixed(3),p.r.energy.perOre.toFixed(3),(p.r.energy.perCu*OR.eu.k).toFixed(OR.eu.dp+1)].join())].join('\n');try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch{b.textContent='Copy was blocked'}setTimeout(()=>b.textContent='Copy as CSV',1600)};
+
+function tornado(){
+  const[mn,u,g,dp]=MET[S.tm],e=econ(),b0=g(R),a=Object.keys(V).map(k=>{const v=V[k],d=(v.max-v.min)*.1,at=q=>g(M.run({...S.x,[k]:cl(q,v.min,v.max)},S.circ,e))-b0;return{k,lo:at(S.x[k]-d),hi:at(S.x[k]+d),d}}).sort((p,q)=>Math.max(Math.abs(q.lo),Math.abs(q.hi))-Math.max(Math.abs(p.lo),Math.abs(p.hi)));
+  const el=$('tor'),W=el.clientWidth,H=350,l=W<520?132:200,mx=Math.max(.01,...a.flatMap(q=>[Math.abs(q.lo),Math.abs(q.hi)])),h=(H-34)/8,mid=l+(W-l)/2,X=v=>mid+v/mx*((W-l)/2-50),sg=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(dp);
+  const br=(v,y,c)=>`<rect x="${Math.min(mid,X(v))}" y="${y}" width="${Math.max(1,Math.abs(X(v)-mid))}" height="13" rx="2" fill="var(--${c})"/><text x="${X(v)+(v<0?-5:5)}" y="${y+11}" text-anchor="${v<0?'end':'start'}">${sg(v)}</text>`;
+  el.innerHTML=a.map((q,i)=>{const y=i*h+4;return`<g data-i="${i}"><rect x="0" y="${y-4}" width="${W}" height="${h}" fill="transparent"/><text x="0" y="${y+18}">${W<520?V[q.k].name.replace(' concentration','').replace('Air rate (Jg)','Air rate').replace(' (P80)',''):V[q.k].name}</text>${br(q.lo,y,'c2')}${br(q.hi,y+15,'c1')}</g>`}).join('')+`<line x1="${mid}" x2="${mid}" y1="0" y2="${H-26}" stroke="var(--ink)"/><text class="m" x="${mid}" y="${H-6}" text-anchor="middle">Change in ${mn.toLowerCase()}, ${{margin:'$/'+words().t_ore,energy:OR.eu.u,grade:OR.gr.k>100?U():''}[S.tm]||'percentage points'}</text>`;
+  el.onpointermove=ev=>{const t=ev.target.closest('g');if(!t)return tip();const q=a[t.dataset.i];tip(ev,`${V[q.k].name}\nLowered by ${f(q.k,q.d)}: ${sg(q.lo)}\nRaised by ${f(q.k,q.d)}: ${sg(q.hi)}`)};el.onpointerleave=()=>tip();
+}
+
+function lever(){const e=econ();let b='',m=-1;for(const k of M.OPER){const v=V[k],d=(v.max-v.min)*.1;for(const s of[-d,d]){const q=Math.abs(M.run({...S.x,[k]:cl(S.x[k]+s,v.min,v.max)},S.circ,e).margin-R.margin);if(q>m){m=q;b=v.name}}}return b.replace(/ \(.*/,'')}
+
+function pareto(){
+  const fr=FR,xs=[...cloud,R].map(p=>p.recovery*100),lo=Math.max(0,Math.floor(cl(Math.min(...xs),30,90)/10)*10),gv=p=>M.shown(p.grade),gm=Math.max(...cloud.map(gv),...FR.map(gv),gv(R)),gs=OR.gr.k>100?10**Math.floor(Math.log10(gm)):5;
+  const F=frame('par',[lo,100],[0,Math.ceil(gm/gs)*gs],words().Rec+', %',words().Gr+', '+(coal()?'%':U())),vis=cloud.filter(p=>p.recovery*100>=lo),ff=fr.filter(p=>p.recovery*100>=lo).sort((a,b)=>a.grade-b.grade);
+  const mk=(p,c,n,dy)=>{const x=F.X(Math.max(lo,p.recovery*100)),y=F.Y(gv(p)),r=x>F.W*.7;return`<circle cx="${x}" cy="${y}" r="7" fill="var(--${c})" stroke="var(--bg)" stroke-width="2"/><text x="${r?x-12:x+12}" y="${y+dy}" text-anchor="${r?'end':'start'}" font-weight="700" stroke="var(--bg)" stroke-width="4" paint-order="stroke">${n}</text>`};
+  const near=O&&Math.abs(F.Y(gv(O.r))-F.Y(gv(R)))<18;
+  F.el.innerHTML=F.s+vis.map(p=>`<circle cx="${F.X(p.recovery*100).toFixed(1)}" cy="${F.Y(gv(p)).toFixed(1)}" r="3" fill="var(--dot)"/>`).join('')+(ff.length>1?`<path d="${path(ff.map(p=>[p.recovery*100,gv(p)]),F)}" fill="none" stroke="var(--c1)" stroke-width="2.5" stroke-linejoin="round"/>`:'')+(O?mk(O.r,'c2','Optimum',near?-10:4):'')+mk(R,'ink','Now',near?20:4);
+  F.el.onpointermove=ev=>{const b=F.el.getBoundingClientRect(),x=ev.clientX-b.left,y=ev.clientY-b.top;let m=null,d=500;for(const p of vis){const q=(F.X(p.recovery*100)-x)**2+(F.Y(gv(p))-y)**2;if(q<d){d=q;m=p}}
+    tip(ev,m&&`Recovery ${pc(m.recovery)}%, ${MET.grade[0].toLowerCase()} ${G(m.grade)}\nMargin $${m.margin.toFixed(2)}/t\n`+M.OPER.map(k=>V[k].name+' '+f(k,m.x[k])).join('\n'))};F.el.onpointerleave=()=>tip();
+}
+function best(){
+  $('apply').disabled=!O;const d=O?O.r.margin-R.margin:0,m='$'+Math.abs(d).toFixed(2),yr='$'+(Math.abs(d)*S.x.feed*8000/1e6).toFixed(1)+' million over 8,000 operating hours',tf=words().fed,bad=R.grade<M.unshown(S.target)-1e-12||R.recovery<S.minrec/100;
+  const same=O&&M.OPER.every(k=>Math.abs(O.x[k]-S.x[k])<1e-6),e=O?O.r.energy.perCu-R.energy.perCu:0,q=O?(O.r.recovery-R.recovery)*100:0,md=`Margin ${d<0?'falls':'rises'} by ${m} per tonne of ${tf}.`;
+  $('best').textContent=!O?'Searching…':!O.feasible?'No setting found meets both limits. This is the closest. Relax a limit, allow a finer grind or use the full circuit.':same?'You are at the best settings found for these limits.':
+    S.obj==='margin'?`${d>=0?'Gains':bad?'Meeting these limits costs':'Gives up'} ${m} per tonne of ${tf} against current settings, about ${yr}.`:
+    S.obj==='energy'?`${e<0?'Saves':'Meeting these limits takes'} ${eu(Math.abs(e),OR.eu.dp+(OR.eu.dp?1:0))} kWh per ${OR.eu.per}${e<0?'':' more'} (${Math.abs(e/R.energy.perCu*100).toFixed(1)}%). ${md}`:
+    `Recovery ${q>=0?'rises':'falls'} by ${Math.abs(q).toFixed(1)} points${q<0&&bad?' to meet these limits':''}. ${md}`;
+  const rows=[...M.OPER.map(k=>[VN[k],f(k),O&&f(k,O.x[k])]),['Recovery',pc(R.recovery)+'%',O&&pc(O.r.recovery)+'%'],[MET.grade[0],G(R.grade),O&&G(O.r.grade)],['Margin','$'+R.margin.toFixed(2)+'/t',O&&'$'+O.r.margin.toFixed(2)+'/t'],['Energy',eu(R.energy.perCu)+' '+OR.eu.u,O&&eu(O.r.energy.perCu)+' '+OR.eu.u]];
+  $('ot').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td><b>${r[2]||'–'}</b></td></tr>`).join('');
+}
+const opk=()=>S.hold?M.OPER.filter(k=>k!=='p80'):M.OPER,solve=()=>{O=M.optimise(S.x,S.circ,econ(),{by:S.obj,grade:M.unshown(S.target),recovery:S.minrec/100},opk())};
+// Frontier: highest recovery at each minimum grade, one search at a time so the page stays responsive
+function frontier(){
+  const id=++job,x={...S.x},c=S.circ,e=econ(),k=opk(),top=coal()?[18,16,14.5,13,12,11,10,9,8.5,8].map(M.unshown):(c==='r'?[.01,.02,.03,.05,.08,.12]:[.08,.12,.16,.19,.22,.24,.26,.28,.3,.32,.33]).map(v=>v*OR.G/.346),out=[];let i=0;$('frk').textContent='Optimised frontier, updating';
+  const step=()=>{if(id!==job)return;const o=M.optimise(x,c,e,{by:'recovery',grade:top[i],recovery:0},k);if(o.feasible)out.push({x:o.x,recovery:o.r.recovery,grade:o.r.grade,margin:o.r.margin});
+    if(++i<top.length)setTimeout(step,15);else{const all=out.concat(cloud);FR=all.filter(p=>!all.some(q=>q!==p&&q.recovery>=p.recovery&&q.grade>=p.grade&&(q.recovery>p.recovery||q.grade>p.grade)));$('frk').textContent='Optimised frontier';pareto()}};
+  setTimeout(step,15)}
+
+function heat(){
+  const el=$('heat'),W=el.clientWidth,H=380,l=44,b=42,t=22,nx=W<500?10:19,ny=11,c=V.collector,j=V.jg,[mn,u,g,dp]=MET[S.hm],e=econ(),z=[];
+  for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){const q={collector:c.min+(c.max-c.min)*x/(nx-1),jg:j.min+(j.max-j.min)*y/(ny-1)};z.push({x,y,q,v:g(M.run({...S.x,...q},S.circ,e))})}
+  const v=z.map(q=>q.v),a=Math.min(...v),m=Math.max(...v),cw=(W-l)/nx,ch=(H-t-b)/ny,Y=y=>H-b-(y+1)*ch,nxi=Math.round((S.x.collector-c.min)/(c.max-c.min)*(nx-1)),nyi=Math.round((S.x.jg-j.min)/(j.max-j.min)*(ny-1));
+  const col=q=>`color-mix(in oklab,light-dark(#8a2f0c,#ffb48c) ${(((q-a)/(m-a||1))**2.5*100).toFixed(0)}%,light-dark(#fffaf7,#3a2536))`;
+  el.innerHTML=`<text class="m" x="0" y="11">Air rate, cm/s</text>`+z.map((q,i)=>`<rect data-i="${i}" x="${l+q.x*cw+1}" y="${Y(q.y)+1}" width="${cw-2}" height="${ch-2}" rx="2" style="fill:${col(q.v)};cursor:pointer"/>`).join('')+`<rect x="${l+nxi*cw+1}" y="${Y(nyi)+1}" width="${cw-2}" height="${ch-2}" rx="2" fill="none" stroke="var(--c2)" stroke-width="4" pointer-events="none"/>`+z.filter(q=>q.x===0&&q.y%2===0).map(q=>`<text class="m" x="${l-7}" y="${Y(q.y)+ch/2+4}" text-anchor="end">${q.q.jg.toFixed(1)}</text>`).join('')+z.filter(q=>q.y===0&&q.x%3===0).map(q=>`<text class="m" x="${l+(q.x+.5)*cw}" y="${H-b+18}" text-anchor="middle">${q.q.collector.toFixed(0)}</text>`).join('')+`<text class="m" x="${(l+W)/2}" y="${H-4}" text-anchor="middle">Collector dosage, g/t</text>`;
+  const at=ev=>z[ev.target.dataset?.i];el.onpointermove=ev=>{const q=at(ev);tip(ev,q&&`Collector ${f('collector',q.q.collector)}\nAir ${f('jg',q.q.jg)}\n${mn} ${q.v.toFixed(dp)} ${u}`)};el.onpointerleave=()=>tip();
+  el.onclick=ev=>{const q=at(ev);if(q){S.x.collector=Math.round(q.q.collector);S.x.jg=+(Math.round(q.q.jg/.05)*.05).toFixed(2);update()}};
+  const p=z.reduce((s,q)=>q.v>s.v?q:s);$('hs').textContent=`${mn} on this map runs from ${a.toFixed(dp)} to ${m.toFixed(dp)} ${u}, highest at ${f('collector',p.q.collector)} collector and ${f('jg',p.q.jg)} air.`;
+}
+
+// headline numbers count to their new value: gold while rising, violet while falling
+let KP={};const roll=(id,v,fm)=>{const o=KP[id]||={v},e=$(id),a=o.v,t0=performance.now();cancelAnimationFrame(o.f);clearTimeout(o.c);if(a===v||still.matches||document.hidden){o.v=v;e.textContent=fm(v);e.className='';return}
+  e.className=fm(a)===fm(v)?'':v>a?'up':'dn';const go=t=>{const p=cl((t-t0)/320,0,1);o.v=p<1?a+(v-a)*p*(2-p):v;e.textContent=fm(o.v);if(p<1)o.f=requestAnimationFrame(go)};go(t0);o.c=setTimeout(()=>e.className='',900)};
+function update(){
+  R=M.run(S.x,S.circ,econ());const h=R.banks.R.h,F=R.F;
+  for(const k in V){$('x-'+k).value=S.x[k];$('o-'+k).textContent=f(k)}
+  $('circ').value=S.circ;$('price').value=S.price;$('o-price').textContent=pr$(S.price);$('tc').value=S.tc;$('o-tc').textContent=(S.tc<0?'−$':'$')+Math.abs(S.tc)+'/t';$('tsol').value=S.tsol;$('o-tsol').textContent=pc(S.tsol,0)+'% solids';$('ret').value=S.ret;$('o-ret').textContent=pc(S.ret,0)+'%';$('target').value=S.target;$('o-target').textContent=S.target.toLocaleString('en-US')+OR.gr.u;$('hold').checked=S.hold;
+  roll('k-r',R.recovery,v=>pc(v)+'%');roll('k-g',R.grade,v=>M.show(v));roll('k-m',R.margin,v=>'$'+v.toFixed(2)+'/t');roll('k-t',R.con.t,v=>v.toFixed(0)+' t/h');roll('k-e',R.energy.perCu,v=>eu(v)+' '+OR.eu.u);$('obj').value=S.obj;$('power').value=S.power;$('o-power').textContent='$'+S.power.toFixed(2)+'/kWh';$('co2').value=S.co2;$('o-co2').textContent=S.co2.toFixed(2)+' kg/kWh';$('minrec').value=S.minrec;$('o-minrec').textContent=S.minrec+'%';
+  for(const[id,k]of[['sw','sweep'],['tm','tm'],['hm','hm'],['ev','ev']])$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===S[k]));
+  $('libnote').textContent=coal()?`Share of combustible matter in the fines, with 80% finer than ${f('p80')}. Finer coal is freer of stone.`:`Share of feed ${OR.metal} at a grind of ${f('p80')}. Finer grinding frees more.`;bars('lib',[['Liberated',F.lib],['Middlings',F.mid],['Locked',F.locked]],1);
+  $('hyd').innerHTML=[['Bubble size, ⟦d_{32}⟧',h.d32.toFixed(2)+' mm'],['Bubble surface area flux, ⟦S_b⟧',h.sb.toFixed(0)+' s⁻¹'],['Froth recovery, ⟦R_f⟧',pc(h.rf,0)+'%'],['Water recovery per cell, ⟦R_w⟧',pc(h.rw)+'%'],['Gangue entrainment, ⟦\\mathrm{ENT}⟧',h.ent.toFixed(2)]].map(r=>`<tr><td>${rich(r[0])}</td><td><b>${r[1]}</b></td></tr>`).join('');
+  plant();flow();balance();energy();sweep();tornado();
+  $('b-text').textContent=(coal()?`A coal washery floats ${S.x.feed} t/h of fines at ${f('head')}. The customer accepts at most ${S.target}% ash in clean coal.`:`A concentrator treats ${S.x.feed.toLocaleString('en-US')} t/h of ore at ${f('head')}. The ${words().buyer} wants at least ${S.target.toLocaleString('en-US')}${OR.gr.u} in concentrate.`)+` Choose reagents, air and froth depth to earn the most from each tonne, and show that the mass balance closes and what the energy costs.`;
+  const lk=R.recovery,qs=[['characterise',`How fast does the ${words().ore} float?`,M.fit(S.data.filter(d=>d[0]>0).map(d=>({t:d[0],r:d[1]/100})),'first').k.toFixed(2)+' per min'],['balance',S.ore==='platinum'?'Where do the platinum group metals go?':`Where does the ${OR.metal} go?`,pc(1-lk)+'% to tailings'],['energy','What does it take in energy?',R.energy.perOre.toFixed(1)+' kWh/'+words().t_raw],['sensitivity','Which lever matters most for margin?',lever()],['tradeoff','What are the best settings?',O?'$'+O.r.margin.toFixed(2)+'/t':'Searching…']];
+  $('b-q').innerHTML=qs.map(q=>`<li><a href="#${q[0]}"><span>${q[1]}</span><b>${q[2]}</b></a></li>`).join('');
+  const kc=[S.ore,S.circ,S.x.feed,S.x.head].join(),k=kc+[S.price,S.power,S.tc,S.tsol,S.ret],ko=k+[S.obj,S.target,S.minrec,S.hold?S.x.p80:''],kf=kc+(S.hold?S.x.p80:'');
+  best();if(cloud.length)pareto();clearTimeout(later);later=setTimeout(()=>{const kd=k+(S.hold?S.x.p80:'');if(kd!==ck){cloud=M.sample(S.x,S.circ,econ(),400,opk());ck=kd}
+    if(ko!==ok){ok=ko;solve();best();const t=$('b-q').lastElementChild;if(t)t.querySelector('b').textContent='$'+O.r.margin.toFixed(2)+'/t'}
+    pareto();heat();if(kf!==fk){fk=kf;frontier()}},cloud.length?200:0);save();
+}
+
+// flotation cell drawing
+const cv=$('cell'),g=cv.getContext('2d'),B=[],still=matchMedia('(prefers-reduced-motion:reduce)');let on=true,W=0,H=0,ang=0;
+let sd=7;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
+const FB=Array.from({length:420},()=>[rnd(),rnd(),rnd(),rnd()]);
+function size(){B.length=0;const d=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0)}
+function spawn(any){const a=rnd()*2-1,x0=W/2+a*W*.1;return{x:x0,tx:W/2+a*W*.25+(rnd()-.5)*W*.08,y:any?H*.35+rnd()*H*.42:H*.79,z:.7+rnd()*.7,p:rnd(),w:rnd()*6}}
+function draw(dt){
+  if(!W||!R)return;const h=R.banks.R.h,x0=W*.17,x1=W*.83,lip=H*.17,bot=H*.93,fd=H*(.05+S.x.froth/40*.27),pt=lip+fd,coat=cl(R.P[0]/3.2e-4,0,1),py=cl(R.pyrite*2,0,.8),rr=cl(h.d32*3.9,3,11)*W/620+1;
+  g.clearRect(0,0,W,H);const box=(x,y,w,q,c,r=0)=>{g.fillStyle=c;g.beginPath();g.roundRect(x,y,w,q,r);g.fill()};
+  // launders, tank, pulp
+  box(x0-W*.085,lip+H*.05,W*.09,H*.13,'#7b4a63',[0,0,6,14]);box(x1-W*.005,lip+H*.05,W*.09,H*.13,'#5f3650',[0,0,14,6]);
+  box(x0-W*.075,lip+H*.105,W*.075,H*.06,'#c98a5e',[0,0,0,10]);box(x1,lip+H*.105,W*.075,H*.06,'#b0714b',[0,0,10,0]);
+  box(x0,lip,x1-x0,bot-lip,'#6b3f59',[2,2,26,26]);const gr=g.createLinearGradient(0,pt,0,bot);gr.addColorStop(0,'#54334f');gr.addColorStop(1,'#2a1730');box(x0+8,lip+2,x1-x0-16,bot-lip-10,gr,[0,0,20,20]);
+  // impeller
+  const cx=W/2,iy=H*.8;box(cx-5,0,10,iy,'#d9c3cf');box(cx+1,0,4,iy,'#a88a9f');box(cx-W*.06,0,W*.12,H*.05,'#3b2440',4);
+  g.fillStyle='#d9c3cf';for(let i=0;i<4;i++){const s=Math.sin(ang+i*Math.PI/2);g.fillRect(cx+(s>0?0:s*W*.075),iy-H*.035,Math.abs(s)*W*.075,H*.07)}box(cx-W*.08,iy-H*.045,W*.16,H*.016,'#a88a9f',3);
+  // rising bubbles with attached particles
+  const n=Math.round(40+S.x.jg*75);while(B.length<n)B.push(spawn(1));B.length=n;
+  for(const b of B){b.y-=dt*(46+rr*b.z*7);b.w+=dt*3;if(b.y<pt)Object.assign(b,spawn(0));const q=cl((H*.79-b.y)/(H*.3),0,1);const x=b.x+(b.tx-b.x)*q+Math.sin(b.w)*2,r=rr*b.z*.75;
+    g.beginPath();g.arc(x,b.y,r,0,7);g.fillStyle='rgba(255,236,226,.28)';g.fill();g.lineWidth=1.2;g.strokeStyle='#f7d9ca';g.stroke();
+    const m=Math.round((2+b.p*5)*coat);for(let i=0;i<m;i++){const a=.5+i*.42+b.p;g.fillStyle=i/m<py*.6?'#b7c2a0':LOOK[S.ore][0];g.fillRect(x+Math.cos(a)*r-1.6,b.y+Math.sin(a)*r-1.6,3.4,3.4)}}
+  // froth
+  box(x0+8,lip-H*.02,x1-x0-16,fd+H*.02,'#c98a5e');g.save();g.beginPath();g.rect(x0-W*.02,0,x1-x0+W*.04,pt+4);g.clip();
+  for(const q of FB){const d=(q[1]+ang*.012*(1+S.x.jg))%1,y=pt-d*(fd+H*.045),x=x0+10+q[0]*(x1-x0-20),r=(5+q[2]*9)*(.65+d*.75)*W/620;g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=q[3]<.5?'#eebf9f':'#dca37e';g.fill();g.lineWidth=1;g.strokeStyle='#a9623d';g.stroke();g.fillStyle='rgba(255,255,255,.55)';g.fillRect(x-r*.4,y-r*.5,r*.35,r*.25);if(q[3]<coat*.9){g.fillStyle=q[2]<py?'#8f9b78':coal()?'#17151a':'#8a5a00';g.fillRect(x+r*.3,y+r*.2,3,3);g.fillRect(x-r*.2,y+r*.5,3,3)}}g.restore();
+  // overflow
+  for(const s of[-1,1]){const x=s<0?x0:x1;g.fillStyle='#dca37e';g.beginPath();g.moveTo(x-s*16,lip-H*.03);g.quadraticCurveTo(x+s*W*.045,lip-H*.02,x+s*W*.04,lip+H*.115);g.lineTo(x+s*W*.015,lip+H*.115);g.quadraticCurveTo(x+s*W*.015,lip+H*.02,x-s*16,lip+H*.02);g.fill()}
+  g.font='600 '+(W<420?13:15)+'px Archivo,sans-serif';g.textBaseline='middle';const lab=(t,x,y)=>{const w=g.measureText(t).width;box(x-w/2-8,y-12,w+16,24,'#fff',5);g.fillStyle='#2a1730';g.textAlign='center';g.fillText(t,x,y+1)};
+  lab('Froth, '+f('froth'),W*.3,lip+fd/2);lab('Pulp',W*.22,H*.72);lab('Bubbles, '+h.d32.toFixed(1)+' mm',W*.71,H*.62);lab('Air '+f('jg'),W*.7,H*.86);
+  g.fillStyle=getComputedStyle(document.body).color;g.textAlign='right';g.fillText('Launder',x0-6,lip+H*.215);
+}
+let last=0;const tick=t=>{const dt=Math.min(.05,(t-last)/1000);last=t;if(on&&!document.hidden){if(!still.matches)ang+=dt*3;draw(still.matches?0:dt)}requestAnimationFrame(tick)};
+new IntersectionObserver(e=>on=e[0].isIntersecting).observe(cv);
+
+function terms(){const e=M.ECON,o=OR,c=coal(),cp=o.id==='copper',src={copper:'near the LME cash price on 22 December 2026',gold:'near the spot price on 22 December 2026',silver:'near the spot price on 22 December 2026',platinum:'a basket of 59% platinum, 30% palladium, 5% rhodium and 6% gold at spot prices of 22 December 2026',nickel:'near the LME cash price on 22 December 2026',zinc:'near the LME cash price on 22 December 2026',lead:'near the LME cash price on 22 December 2026',coal:'near the export price of premium coking coal, Australia, in early December 2026'}[o.id],pay={copper:'96.5%, minimum 1 unit deducted',zinc:'85%, minimum 8 units deducted',lead:'95%, minimum 3 units deducted'}[o.id]||pc(e.payable,0)+'%, an assumed contract term';
+  $('econ').innerHTML=[...(c?[['Clean coal price at start',pr$(o.price.base)+', '+src],['Ash adjustment','1.5% of price for each point above or below 10% ash, an assumed term'],['Freight and handling','$25/t clean coal']]:[['Payable '+o.metal,pay],[(o.id==='platinum'?'Basket':o.name)+' price at start',pr$(o.price.base)+', '+src],['Treatment and refining at start',cp?'$0, the 2026 benchmark':'$'+e.tc+'/t concentrate, an assumed term'],...(cp?[['Refining charge','Moves with treatment, 0.1¢/lb per $1/t']]:[]),['Freight','$60/t concentrate']]),[c?'Diesel collector, frother':'Collector, frother','$'+e.collector.toFixed(2)+'/kg, $3.50/kg'],['Lime','$0.15/kg, dose rises with pH'],...(c?[['Crushing','Bond work index 11.4 kWh/t, 300 mm to 50 mm'],['Fines sent to flotation','20% of raw coal'],['Moisture: raw coal, fine and coarse clean coal, rejects','6%, 22%, 8%, 12%'],['Froth thickener underflow','35% solids'],['Dense medium pumped','4 t per tonne of coarse coal, 25 m head']]:[['Ore hardness, kWh/t','Mia 19.4, Mib 18.8, Mic 7.2'],['Rock size','500 mm to crusher, 100 mm to SAG mill'],['Pebbles crushed','25% of feed'],['Ball mill circulating load','250%'],['Ore moisture, filter cake moisture','3%, 9%'],['Concentrate thickener underflow','60% solids']]),[o.junk+' in feed',+(o.cf*100).toFixed(1)+'% by mass'],['Blower, pump, motor efficiency','65%, 65%, 93%'],['Pump head: flotation'+(c?'':', cyclones'),c?'18 m':'18 m, 25 m'],['Pump head: tailings, process water, dam return','40 m, 40 m, 60 m']].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}
+let ow=0;const ro=new ResizeObserver(()=>{if(innerWidth!==ow){ow=innerWidth;size();if(R){kin();update()}}});
+function start(d){dress();try{load(JSON.parse(localStorage.getItem('flot1')))}catch{}load(d);size();fill();kin();update();ro.observe(document.body);requestAnimationFrame(tick);if(!S.asked)ask()}
+const hot=self.claude?.hot;hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script><!--foot--><div class="mcf" role="contentinfo"><p><b>Mineral Conquest</b> is a project by Sinethemba Nxumalo, BEng Chemical Engineering graduate. <a href="index.html#about">About and contact</a>. <a href="index.html#credits">Photo credits</a></p><p>For study and early screening. Use site data and site procedures for decisions on a real plant.</p></div><!--/foot--></body></html>
