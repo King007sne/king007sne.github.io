@@ -1,5 +1,9 @@
 # Mineral Conquest
 
+## [Open the website](https://king007sne.github.io/mineral-conquest/)
+
+[![The Mineral Conquest simulator, showing a full copper plant](shot-board.webp)](https://king007sne.github.io/mineral-conquest/)
+
 A free website for learning mineral processing. Draw a plant, change the feed, and learn the engineering behind the numbers with Python.
 
 This is a project by Sinethemba Nxumalo, BEng Chemical Engineering graduate. It is here to help upcoming chemical engineering students, and I am still improving it.
