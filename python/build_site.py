@@ -55,7 +55,7 @@ def menu(page):
     return f'<!--menu--><a class="skip" href="#content">Skip to the content</a><div class="mc" role="banner"><a class="mc-home" href="index.html"><img src="badge.webp" width="44" height="50" alt=""><b>Mineral Conquest</b></a><nav aria-label="Main">{links}</nav></div><span id="content" tabindex="-1"></span><!--/menu-->'
 
 
-FOOT = '<!--foot--><div class="mcf" role="contentinfo"><p><b>Mineral Conquest</b> is a project by Sinethemba Nxumalo, BEng Chemical Engineering graduate. <a href="index.html#about">About and contact</a>. <a href="index.html#credits">Photo credits</a></p><p>For study and early screening. Use site data and site procedures for decisions on a real plant.</p></div><!--/foot-->'
+FOOT = '<!--foot--><div class="mcf" role="contentinfo"><p><b>Mineral Conquest</b> is a project by Sinethemba Nxumalo, BEng Chemical Engineering graduate. <a href="index.html#about">About and contact</a>. <a href="index.html#credits">Photo credits</a></p><p>For study and early screening. Use site data and site procedures for decisions on a real plant.</p><p>© 2026 Sinethemba Nxumalo. All rights reserved. Pyodide and the photos belong to their owners and keep their own licences.</p></div><!--/foot-->'
 
 
 def pages():
@@ -93,7 +93,7 @@ def folder():
             if p.name != ".git":
                 shutil.rmtree(p) if p.is_dir() else p.unlink()
     keep = [p for e in ("*.html", "*.js", "*.css", "*.webp") for p in ROOT.glob(e)] + list((ROOT / "img").glob("*.webp")) + list((ROOT / "pyodide").iterdir())
-    keep += [p for p in (ROOT / "python").rglob("*") if p.suffix in (".py", ".js", ".txt", ".json") and "__pycache__" not in p.parts] + [ROOT / "README.md"]
+    keep += [p for p in (ROOT / "python").rglob("*") if p.suffix in (".py", ".js", ".txt", ".json") and "__pycache__" not in p.parts] + [ROOT / "README.md", ROOT / "LICENSE"]
     for p in keep:
         to = site / p.relative_to(ROOT)
         to.parent.mkdir(parents=True, exist_ok=True)

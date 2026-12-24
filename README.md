@@ -37,3 +37,7 @@ This is a teaching and early screening model. Do not use it for plant design. Th
 ## Credits
 
 The code was written with Claude, an AI model by Anthropic. Python in the browser is [Pyodide](https://pyodide.org) 0.27.7, under the Mozilla Public License 2.0. The photos come from Wikimedia Commons under Creative Commons licences, and each one is credited on the home page.
+
+## Copyright
+
+© 2026 Sinethemba Nxumalo. All rights reserved. You are welcome to use the website and read the code to learn from it. Please ask before you reuse any of it. The full notice, and what it does not cover, is in [LICENSE](LICENSE).

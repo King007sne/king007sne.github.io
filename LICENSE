@@ -1,0 +1,19 @@
+Copyright (c) 2026 Sinethemba Nxumalo. All rights reserved.
+
+You may use the website and read this code to learn from it. You may not copy,
+change, publish or sell the code, the text or the design without written
+permission. To ask, write to sinethembanxumalo123@gmail.com.
+
+GitHub's own terms still let its users view and fork this repository on GitHub.
+
+This notice does not cover work that belongs to other people:
+
+- Pyodide, in the folder "pyodide", is under the Mozilla Public License 2.0.
+  https://github.com/pyodide/pyodide
+- The photos in the folder "img" come from Wikimedia Commons under Creative
+  Commons licences. Each one is credited on the home page.
+- Published equations and plant results belong to their authors, who are named
+  in the simulator and the case study.
+
+The software is provided as it is, without warranty of any kind. It is for study
+and early screening, not for plant design.
