@@ -3,7 +3,7 @@
 1. Runs every lesson and saves its real output, chart and the answer to its question.
 2. Puts the same menu and footer on every page.
 3. Makes smaller photos (needs Pillow, skipped if they exist).
-4. Copies the finished site into the folder "site", ready for any web host.
+4. Copies the finished site into "site/mineral-conquest", its place in the portfolio website.
 """
 import contextlib, io, json, re, shutil, sys
 from pathlib import Path
@@ -51,11 +51,11 @@ MENU = [("index.html", "Home"), ("sim.html", "Simulator"), ("circuit.html", "Opt
 
 
 def menu(page):
-    links = "".join(f'<a href="{f}"{" aria-current=page" if f == page else ""}>{n}</a>' for f, n in MENU)
+    links = "".join(f'<a href="{f}"{" aria-current=page" if f == page else ""}>{n}</a>' for f, n in MENU) + '<a href="https://king007sne.github.io/">Portfolio</a>'
     return f'<!--menu--><a class="skip" href="#content">Skip to the content</a><div class="mc" role="banner"><a class="mc-home" href="index.html"><img src="badge.webp" width="44" height="50" alt=""><b>Mineral Conquest</b></a><nav aria-label="Main">{links}</nav></div><span id="content" tabindex="-1"></span><!--/menu-->'
 
 
-FOOT = '<!--foot--><div class="mcf" role="contentinfo"><p><b>Mineral Conquest</b> is a project by Sinethemba Nxumalo, BEng Chemical Engineering graduate. <a href="index.html#about">About and contact</a>. <a href="index.html#credits">Photo credits</a></p><p>For study and early screening. Use site data and site procedures for decisions on a real plant.</p><p>© 2026 Sinethemba Nxumalo. All rights reserved. Pyodide and the photos belong to their owners and keep their own licences.</p></div><!--/foot-->'
+FOOT = '<!--foot--><div class="mcf" role="contentinfo"><p><b>Mineral Conquest</b> is a project by <a href="https://king007sne.github.io/">Sinethemba Nxumalo</a>, BEng Chemical Engineering graduate. <a href="index.html#about">About and contact</a>. <a href="index.html#credits">Photo credits</a></p><p>For study and early screening. Use site data and site procedures for decisions on a real plant.</p><p>© 2026 Sinethemba Nxumalo. All rights reserved. Pyodide and the photos belong to their owners and keep their own licences.</p></div><!--/foot-->'
 
 
 def pages():
@@ -87,7 +87,7 @@ def photos():
 
 
 def folder():
-    site = ROOT / "site"
+    site = ROOT / "site" / "mineral-conquest"   # the portfolio around it is left alone
     if site.exists():
         for p in site.iterdir():          # keep the Git history
             if p.name != ".git":
@@ -98,14 +98,12 @@ def folder():
         to = site / p.relative_to(ROOT)
         to.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(p, to)
-    (site / ".nojekyll").touch()             # GitHub Pages then serves every file as it is
-    (site / ".gitignore").write_text("__pycache__/\nsite/\n", encoding="utf-8")
     # Every file that a page names must be in the folder
     for p in site.glob("*.html"):
         for link in re.findall(r'(?:href|src)="([^"#:]+)(?:#[^"]*)?"|url\(([^):]+)\)', p.read_text(encoding="utf-8")):
             name = link[0] or link[1]
             assert "{" in name or "$" in name or (site / name).exists(), (p.name, name, "is missing")
-    print(f"{len(keep)} files, {sum(p.stat().st_size for p in keep) / 1e6:.1f} MB in {site.name}/")
+    print(f"{len(keep)} files, {sum(p.stat().st_size for p in keep) / 1e6:.1f} MB in site/{site.name}/")
 
 
 if __name__ == "__main__":
