@@ -47,7 +47,7 @@ def lessons():
 
 
 MENU = [("index.html", "Home"), ("sim.html", "Simulator"), ("circuit.html", "Optimiser"), ("learn.html", "Python lessons"),
-        ("lab.html", "Problem lab"), ("daily.html", "Daily problem"), ("case.html", "Case study")]
+        ("machines.html", "Machines in 3D"), ("lab.html", "Problem lab"), ("daily.html", "Daily problem"), ("case.html", "Case study")]
 
 
 def menu(page):

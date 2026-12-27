@@ -12,6 +12,7 @@ This is a project by Sinethemba Nxumalo, BEng Chemical Engineering graduate. It 
 
 - **Simulator** (`sim.html`): draw a circuit from crushing to tailings for eight minerals, then turn it into a flow diagram and a P&ID and save them as a PDF. Computers only.
 - **Python lessons** (`learn.html`): ten short programs on grinding, cyclones, flotation, recycles and settling.
+- **Machines in 3D** (`machines.html`): 44 machines to explode, section and run, with part-by-part mechanics and fault finding. `cad.js` is the 3D engine and `machines-*.js` hold the models.
 - **Optimiser, problem lab and daily problem**: smaller tools for practice.
 - **Case study** (`case.html`): how the simulator was made and tested, where it is wrong, and what AI did.
 
