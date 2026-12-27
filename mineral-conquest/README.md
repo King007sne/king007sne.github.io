@@ -10,7 +10,7 @@ This is a project by Sinethemba Nxumalo, BEng Chemical Engineering graduate. It 
 
 ## What is in it
 
-- **Simulator** (`sim.html`): draw a circuit from crushing to tailings for eight minerals. Computers only.
+- **Simulator** (`sim.html`): draw a circuit from crushing to tailings for eight minerals, then turn it into a flow diagram and a P&ID and save them as a PDF. Computers only.
 - **Python lessons** (`learn.html`): ten short programs on grinding, cyclones, flotation, recycles and settling.
 - **Optimiser, problem lab and daily problem**: smaller tools for practice.
 - **Case study** (`case.html`): how the simulator was made and tested, where it is wrong, and what AI did.
