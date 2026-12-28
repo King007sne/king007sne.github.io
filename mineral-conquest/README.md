@@ -10,7 +10,7 @@ This is a project by Sinethemba Nxumalo, BEng Chemical Engineering graduate. It 
 
 ## What is in it
 
-- **Simulator** (`sim.html`): draw a circuit from crushing to tailings for eleven ores, then turn it into a drawing set and save it as a PDF. The set has a flow diagram, P&IDs, equipment, line, instrument and interlock lists, typical details and symbols. Computers only.
+- **Simulator** (`sim.html`): draw a circuit from crushing to tailings for eleven ores, then turn it into a drawing set and save it as a PDF. The set has a flow diagram, P&IDs, equipment, line, instrument and interlock lists, typical details and symbols. The Costs page gives building cost, running cost, payback and net present value (`cost.js`). The Over time page runs the plant hour by hour with breakdowns, liner changes and changing ore (`time.js`). Computers only.
 - **Machines in 3D** (`machines.html`): 44 machines to explode, section and run, with part-by-part mechanics and fault finding. `cad.js` is the 3D engine and `machines-*.js` hold the models.
 - **Mechanics** (`elements.html`): 14 lessons on bearings, gears, seals, shafts, couplings, belts, oil systems and hydraulics, each with a 3D model, calculators and links to the machines that use the part. The models are in `elements-*.js`.
 - **Gold leaching** (`leach.html`): cyanide leaching and carbon adsorption, CIP or CIL, compared with six measured plants.
@@ -37,6 +37,7 @@ Python checks the simulator. It runs in the background of the web page, a few se
 - `python/check_simulator.py` compares Python with the simulator on hundreds of plants. The last run: 711 plants, 6,100 machines of 43 types, 2,035 flotation banks and 782 pipes, with no failure.
 - `python/mechanics.py` repeats the 20 calculators of the mechanics lessons, and `check_mechanics.py` compares them on 6,000 cases.
 - `python/sections.py` repeats the leaching, magnet and control models, `support.py` repeats the sampling, handling, liberation and water models, and `check_sections.py` compares them. `fit_leach.py`, `fit_magnet.py` and `fit_liberation.py` match them to published data. `gather_sources.py` builds the list of sources.
+- `python/cost.py` and `over_time.py` repeat the cost model and the hourly model, and `check_plant.py` compares them with the page. `fit_cost.py` fits the cost factors to published plants and tests them.
 - `python/test_tools.py` tests the curve fitter.
 
 ## P&ID sources
