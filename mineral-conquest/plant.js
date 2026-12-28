@@ -284,7 +284,7 @@ const Plant = (() => {
   /* Sets the ore numbers for one feed. HD scales the locked metal and HS the slow share: a poorer ore holds more of its metal in grains that hardly float.
      In precious metal ores the sulphide itself carries more metal when the head grade is higher (power gm_). site: numbers matched to one published plant. */
   // Plants the ore can be matched to, with their usual head grade
-  const HEADS = {gold:{Fosterville:4.87},silver:{"San Jose":226,Ying:269},platinum:{"Waterval UG2":3.16,"Waterval Retrofit":4.33,"Lac des Iles":3.11,Zimplats:3.37,Impala:3.97,Marula:4.73,Mimosa:3.85,"Two Rivers":3.55},nickel:{Nova:1.67,Forrestania:2.52,Savannah:1.08},zinc:{Rosebery:6.49,"Dugald River":10.3,Garpenberg:3.4,Tara:5.1,"Lucky Friday":4.01,Ying:1.68},lead:{Rosebery:[2.79,6.5],"Dugald River":[1.83,10.3],Garpenberg:[1.46,3.4],Tara:[1.1,5.1],"Lucky Friday":[7.6,4],Ying:[2.72,0]},coal:{"Pennsylvania washery":29.1,"Moss No. 3, Virginia":31.2,"Wemco plant, Virginia Tech":30.4,"Poorly floating coal, Virginia Tech":42.9,"Jharia washery, India":25.9}}, sites = ore => HEADS[ore] || {};
+  const HEADS = {gold:{Fosterville:4.87},silver:{"San Jose":226,Ying:269},platinum:{"Waterval UG2":3.16,"Waterval Retrofit":4.33,"Lac des Iles":3.11,Zimplats:3.37,Impala:3.97,Marula:4.73,Mimosa:3.85,"Two Rivers":3.55},nickel:{Nova:1.67,Forrestania:2.52,Savannah:1.08},zinc:{Rosebery:6.49,"Dugald River":10.3,Garpenberg:3.4,Tara:5.1,"Lucky Friday":4.01,Ying:1.68,"Neves-Corvo":7.88,"Cerro Lindo":1.57,"El Porvenir":2.82,Atacocha:0.89},lead:{Rosebery:[2.79,6.5],"Dugald River":[1.83,10.3],Garpenberg:[1.46,3.4],Tara:[1.1,5.1],"Lucky Friday":[7.6,4],Ying:[2.72,0],"Cerro Lindo":[0.31,1.57],"El Porvenir":[1.05,2.82],Atacocha:[0.93,0.88]},coal:{"Pennsylvania washery":29.1,"Moss No. 3, Virginia":31.2,"Wemco plant, Virginia Tech":30.4,"Poorly floating coal, Virginia Tech":42.9,"Jharia washery, India":25.9}}, sites = ore => HEADS[ore] || {};
   // Lead that sits with a lot of zinc is finer grained and harder to recover. zn: zinc in the ore, zr: the usual zinc for each unit of lead, za: strength of the effect
   const ZN = (F, f, h) => F.za && Number.isFinite(f.zn) ? ((f.zn / h + 0.2) / (F.zr + 0.2)) ** F.za : 1;
   /* Coal, fitted to published washery tests. kc: rate of clean coal, en: fine waste carried by the froth water, lb: share of middlings, mid: their rate */
@@ -321,18 +321,25 @@ const Plant = (() => {
     nickel:{k:0.0004072,py:0.00002749,lk:1.061,s:0.1473,tl:0.2343,ga:0,gt:1,h0:1.8,sites:{Nova:{k:0.0006568,py:0.00001803,lk:1.815,s:0.2245},
     Forrestania:{k:0.0004128,py:0.00002826,lk:1.086,s:0.185},
     Savannah:{k:0.0004051,py:0.00003134,lk:1.065,s:0.159}}},
-    zinc:{k:0.000198,py:0.000003406,lk:0.6176,s:0.09909,tl:0.7089,ga:0,gt:1,h0:5.5,sites:{Rosebery:{k:0.0002013,py:0.000003444,lk:0.6346,s:0.1333},
-    "Dugald River":{k:0.0003547,py:0.000003678,lk:1.077,s:0.1362},
-    Garpenberg:{k:0.0002352,py:0.0000035,lk:0.4955,s:0.02531},
-    Tara:{k:0.0002202,py:0.000003461,lk:0.5335,s:0.02598},
-    "Lucky Friday":{k:0.0001755,py:0.00000315,lk:0.552,s:0.1581},
-    Ying:{k:0.0001246,py:0.000002252,lk:0.5022,s:0.1067}}},
-    lead:{k:0.0002638,py:0.00001148,lk:0.7295,s:0.1981,tl:0.2224,ga:0,gt:1,za:0.534,zr:1.75,h0:2,sites:{Rosebery:{k:0.0002418,py:0.000008171,lk:0.6737,s:0.2356},
-    "Dugald River":{k:0.0002679,py:0.000003834,lk:0.7745,s:0.2163},
-    Garpenberg:{k:0.0002634,py:0.00001157,lk:0.7331,s:0.1636},
-    Tara:{k:0.0002665,py:0.00001043,lk:0.7652,s:0.2234},
-    "Lucky Friday":{k:0.0002678,py:0.00002699,lk:0.7269,s:0.1478},
-    Ying:{k:0.0004176,py:0.00001403,lk:3.118,s:0.1567}}}};
+    zinc:{k:0.0002212,py:0.000002363,lk:0.6572,s:0.1274,tl:0.2236,ga:0,gt:1,h0:5.5,sites:{Rosebery:{k:0.0002073,py:0.000002334,lk:0.616,s:0.1202},
+    "Dugald River":{k:0.0003414,py:0.000002437,lk:0.9006,s:0.09503},
+    Garpenberg:{k:0.0002162,py:0.000002352,lk:0.6941,s:0.02556},
+    Tara:{k:0.0002488,py:0.000002396,lk:0.568,s:0.03011},
+    "Lucky Friday":{k:0.0001938,py:0.000002302,lk:0.5842,s:0.1932},
+    Ying:{k:0.0001692,py:0.000002031,lk:0.5059,s:0.2359},
+    "Neves-Corvo":{k:0.0003193,py:0.000002434,lk:1.037,s:0.2704},
+    "Cerro Lindo":{k:0.0001614,py:0.000001735,lk:0.4258,s:0.07517},
+    "El Porvenir":{k:0.0002368,py:0.000002418,lk:0.6823,s:0.0893},
+    Atacocha:{k:0.0001763,py:0.000001598,lk:0.514,s:0.1453}}},
+    lead:{k:0.0005456,py:0.000002043,lk:0.8991,s:0.3712,tl:0.21,ga:0,gt:1,za:0.4902,zr:1.75,h0:2,sites:{Rosebery:{k:0.0004523,py:0.000001993,lk:0.6683,s:0.354},
+    "Dugald River":{k:0.0005083,py:0.000001863,lk:0.5142,s:0.3793},
+    Garpenberg:{k:0.0005483,py:0.000002033,lk:0.8936,s:0.3325},
+    Tara:{k:0.0004763,py:0.000002043,lk:0.9144,s:0.388},
+    "Lucky Friday":{k:0.0007206,py:0.000002092,lk:2.076,s:0.2689},
+    Ying:{k:0.0006872,py:0.0000127,lk:3.626,s:0.3067},
+    "Cerro Lindo":{k:0.0005945,py:0.000001272,lk:0.3327,s:0.3712},
+    "El Porvenir":{k:0.000596,py:0.000001876,lk:1.118,s:0.3487},
+    Atacocha:{k:0.0005901,py:0.000004418,lk:1.219,s:0.395}}}};
   for (const id in FITS) FF[id] = { ...FF.copper, ...FITS[id], ref: { collector: M.ORES[id].vars.collector.base, ph: (M.ORES[id].vars.ph || {}).base || 10.2, p80: M.ORES[id].vars.p80.base } };
   const pyr = (f, o) => FF[o.id] && Number.isFinite(f.pyr) ? cl(f.pyr, 0, 80) / 100 : o.cf;          // contaminant share of the feed
   /* Metal in each size, t/h. In all six copper surveys that report it, grains coarser than about 100 µm carry less metal than their weight, close to size to the power -0.6. Other ores: even. */

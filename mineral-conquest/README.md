@@ -34,7 +34,7 @@ Python checks the simulator. It runs in the background of the web page, a few se
 
 - `python/flotation.py`, `balance.py`, `machines.py` and `pipes.py` work out the circuit again. `sensitivity.py` and `lab_fit.py` serve the tools on the Checks page.
 - `python/fit_minerals.py` fits seven minerals to published plant results. It needs NumPy, SciPy and Node.js.
-- `python/check_simulator.py` compares Python with the simulator on hundreds of plants. The last run: 711 plants, 6,100 machines of 43 types, 2,035 flotation banks and 782 pipes, with no failure.
+- `python/check_simulator.py` compares Python with the simulator on hundreds of plants. The last run: 713 plants, 6,113 machines of 43 types, 2,043 flotation banks and 727 pipes, with no failure.
 - `python/mechanics.py` repeats the 20 calculators of the mechanics lessons, and `check_mechanics.py` compares them on 6,000 cases.
 - `python/sections.py` repeats the leaching, magnet and control models, `support.py` repeats the sampling, handling, liberation and water models, and `check_sections.py` compares them. `fit_leach.py`, `fit_magnet.py` and `fit_liberation.py` match them to published data. `gather_sources.py` builds the list of sources.
 - `python/cost.py` and `over_time.py` repeat the cost model and the hourly model, and `check_plant.py` compares them with the page. `fit_cost.py` fits the cost factors to published plants and tests them.

@@ -106,7 +106,7 @@ def run(x, s):
             top[sec] = max(top.get(sec, 0), min(m['X'], day) if sec in ('crush', 'grind') else m['X'])
     hours = 4.041 * day ** 0.692 / 16.13 + 43.589 * day ** 0.488 / 17.93 + sum(HOURS[k](v) for k, v in top.items())
     people = hours * 365 / 1900
-    lines = {'Power': x['kwh'] * s['power'], 'Grinding balls': balls * s['balls'], 'Liners and crusher wear': liners * s['liners'], 'Reagents': x['reag'],
+    lines = {'Power': x['kwh'] * s['power'], 'Grinding balls': balls * s['balls'], 'Liners and crusher wear': liners * s['liners'], 'Reagents': x['reag'], 'Other reagents and supplies': s.get('sup', 0),
              'Labour': people * 1900 * s['wage'] / tonnes, 'Repair parts': direct * s['parts'] / 100 / tonnes, 'Tailings': s['tailc'], 'Heat for drying': x.get('heat', 0)}
     opex = sum(lines.values())
     work = (opex + s['mine']) * tonnes * 10 / 52

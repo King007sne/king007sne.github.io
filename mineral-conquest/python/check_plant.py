@@ -12,13 +12,13 @@ def main(n):
         if isinstance(a, dict) and 'error' in a: raise RuntimeError((f, a['error']))
         return a
     R = random.Random(5); U = R.uniform; worst = dict(cost=0.0, time=0.0, balance=0.0); cases = dict(cost=0, time=0)
-    money, mine, hours = ask('def'); plants = ask('list'); seen = {}; none = []
+    money, mine, sup, hours = ask('def'); plants = ask('list'); seen = {}; none = []
     def gap(a, b): assert len(a) == len(b); return max(abs(x - y) / max(abs(x), abs(y), 1e-9) for x, y in zip(a, b))
-    lim = dict(avail=(50, 98), price=(40, 200), power=(.02, .3), balls=(.6, 3), liners=(1.5, 8), wage=(3, 100), parts=(1, 8), mine=(0, 150), tailc=(0, 8), site=(0, 80), ind=(10, 60), cont=(0, 50), own=(0, 10), sust=(0, 5), life=(3, 40), tax=(0, 45), disc=(0, 20), build=(1, 3), ramp=(0, 2), out=(0, 200))
+    lim = dict(avail=(50, 98), price=(40, 200), power=(.02, .3), balls=(.6, 3), liners=(1.5, 8), wage=(3, 100), parts=(1, 8), mine=(0, 250), sup=(0, 20), tailc=(0, 8), site=(0, 80), ind=(10, 60), cont=(0, 50), own=(0, 10), sust=(0, 5), life=(3, 40), tax=(0, 45), disc=(0, 20), build=(1, 3), ramp=(0, 2), out=(0, 200))
     for o, k in plants:
         x = ask('read', [o, k])
         if not x: none.append(f'{o} {k}'); continue
-        seen[f'{o}, {k}'] = x; q = cost.run(x, dict(money, mine=mine[o], tailc=x['tailc'])); irr = f"{q['irr'] * 100:.0f}%" if q['irr'] else 'none'
+        seen[f'{o}, {k}'] = x; q = cost.run(x, dict(money, mine=mine[o], sup=sup.get(o, 0), tailc=x['tailc'])); irr = f"{q['irr'] * 100:.0f}%" if q['irr'] else 'none'
         print(f"  {o:10} {k:10} {x['t']:5.0f} t/h  build ${q['capex'] / 1e6:5.0f}M  run ${q['opex']:5.2f}/t  sales ${x['nsr']:6.2f}/t  value ${q['npv'] / 1e6:6.0f}M  return {irr}")
     X = list(seen.values())
     for i in range(max(n, len(X))):

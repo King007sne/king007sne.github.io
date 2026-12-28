@@ -55,10 +55,23 @@ const Cost = (() => {
   // People: hours a day from the labour curves, which already hold repair work
   const HRS = { crush: X => 187.2 * pow(X, 0.279) / 16.54, grind: X => 144.5 * pow(X, 0.301) / 15.33, float: X => (X > 250 ? 483.344 + 0.026 * X : 9.807 * pow(X, 0.757)) / 14.44, thick: X => (33.289 + 0.005 * X) / 14.89, filter: X => 18.964 * pow(X, 0.470) / 16.22, dry: X => 48.296 * pow(X, 0.237) / 15.33, leach: X => 14.002 * pow(X, 0.617) / 16.81, mag: X => 5.985 * pow(X, 0.496) / 15.34, small: X => 18.456 * pow(X, 0.438) / 14.89, heavy: X => 80.029 * pow(X, 0.310) / 16.10, tail: X => 0.728 * pow(X, 0.682) / 15.05, general: X => 4.041 * pow(X, 0.692) / 16.13, office: X => 43.589 * pow(X, 0.488) / 17.93 };
   const SEC = { crush: 'crush', sag: 'grind', tumble: 'grind', stir: 'grind', fl: 'float', thick: 'thick', filter: 'filter', dryer: 'dry', leach: 'leach', mag: 'mag', small: 'small', pre: 'heavy', coal: 'heavy', tail: 'tail' };
-  // Mining and overheads by ore, $ a tonne of ore. Only copper rests on a source (Copper Mountain 2023); the rest are assumptions the user should change
-  const MINE = { copper: 8.5, gold: 30, silver: 45, platinum: 60, nickel: 45, zinc: 45, lead: 45, coal: 15, magnetite: 8, hematite: 8, chromite: 30 };
+  /* Mining and overheads at real mines, US$ a tonne of ore treated, in the money of each report: [mine, ores, how it is mined, value, source, note] */
+  const MINES = [
+    ['Copper Mountain, Canada', 'copper', 'open pit', 8.5, 'coppermtn', '2023 plan'],
+    ['Fosterville, Australia', 'gold', 'underground', 144, 'fostercost', '2019 plan, A$200 at 1.39'], ['Ixtaca, Mexico', 'gold silver', 'open pit', 16.3, 'ixtaca', '2022 plan'],
+    ['Greens Creek, Alaska', 'silver', 'underground', 160, 'greens', '2021 result, surface work included'], ['Keno Hill, Canada', 'silver', 'underground, very small', 210, 'keno', '2024 plan'], ['Juanicipio, Mexico', 'silver', 'underground', 38.3, 'juanicipio', '2017 plan'],
+    ['Rustenburg, South Africa', 'platinum', 'underground, narrow reef', 95, 'ssw', '2021 result, R1,643 less R235 for the plant, at 14.8'], ['Waterberg, South Africa', 'platinum', 'underground, thick reef', 32, 'waterberg', '2019 plan'],
+    ['Nova, Australia', 'nickel', 'underground', 70, 'igo', 'Year to June 2023, A$104 at 0.67'], ['Kambalda, Australia', 'nickel', 'underground', 105, 'mincor', '2020 plan, A$150 at 0.70'],
+    ['Neves-Corvo, Portugal', 'zinc lead', 'underground', 45, 'neves', 'Plan for 2023 to 2032, €43 at 1.05'], ['El Porvenir, Peru', 'zinc lead', 'underground', 46.8, 'nexa', '2023 plan'], ['Atacocha, Peru', 'zinc lead', 'open pit', 31.4, 'nexa', '2023 plan'], ['777, Canada', 'zinc', 'underground', 73.4, 'flinflon', '2012 plan, C$73.4 at 1.00'],
+    ['Buchanan, Virginia', 'coal', 'underground', 40.5, 'buchanan', '2024 plan, $82.27 a tonne sold at 49.3% yield'], ['Logan, West Virginia', 'coal', 'underground and surface', 48, 'logan', '2024 plan, $90.64 a tonne sold at 52.9% yield'],
+    ['United Taconite, Minnesota', 'magnetite', 'open pit', 8.8, 'utac', '2021 plan'], ['Tilden, Michigan', 'hematite', 'open pit', 8.5, 'tilden', '2021 plan']
+  ];
+  // Starting value for each ore: the geometric mean of its mines, as the values differ by a factor and not by a fixed sum. Chromite has no source and is an assumption
+  const MINE = Object.fromEntries(['copper', 'gold', 'silver', 'platinum', 'nickel', 'zinc', 'lead', 'coal', 'magnetite', 'hematite'].map(o => { const L = MINES.filter(m => m[1].split(' ').includes(o)); return [o, +Math.exp(L.reduce((a, m) => a + Math.log(m[3]), 0) / L.length).toPrecision(2)]; })); MINE.chromite = 30;
+  // Reagents beyond the collector and frother, flocculant and daily supplies, $ a tonne. Fitted to eight plants that are not copper plants (python/fit_cost.py). Large copper plants need none on top. Coal, iron and chromite were not tested
+  const SUP = { gold: 8.3, silver: 8.3, platinum: 8.3, nickel: 8.3, zinc: 8.3, lead: 8.3 };
   const TAIL = { dam: 0.6, pdep: 1.0, stack: 3.56, fill: 5 };
-  const DEF = { avail: 92, price: 100, power: 0.09, balls: 1.4, liners: 3.5, wage: 45, parts: 3, mine: 8.5, tailc: 0.6, site: 30, ind: 32, cont: 20, own: 5, sust: 1.5, life: 15, tax: 27, disc: 8, build: 2, ramp: 1, haul: 1, out: 43 };
+  const DEF = { avail: 92, price: 100, power: 0.09, balls: 1.4, liners: 3.5, wage: 45, parts: 3, mine: 8.5, sup: 0, tailc: 0.6, site: 30, ind: 32, cont: 20, own: 5, sust: 1.5, life: 15, tax: 27, disc: 8, build: 2, ramp: 1, haul: 1, out: 43 };
   const RAMP = [[1, 1, 1], [0.68, 0.86, 0.96], [0.85, 1, 1]];
 
   /* x = {ore, t feed t/h, ms machines, nsr $/t, reag $/t, heat $/t, kwh kWh/t}. s = settings as in DEF. */
@@ -69,7 +82,7 @@ const Cost = (() => {
     // Running cost, $ a tonne of ore
     let balls = 0, lin = 0, cl = 0; const once = {}; for (const m of x.ms) { if (!(m.X > 0)) continue; const w = wear.ball(x.Ai); if (/sag|tumble/.test(m.k)) { const b = m.kw / x.t * w; if (m.steel) balls += b; lin += b * wear.liner; } if (m.k === 'stir') balls += m.kw / x.t * w * 0.5; if (m.k === 'crush') cl += m.kw / x.t * wear.crush(x.Ai); const k = SEC[m.k]; if (k) once[k] = Math.max(once[k] || 0, k === 'crush' || k === 'grind' ? Math.min(m.X, Xd) : m.X); }
     let hrs = HRS.general(Xd) + HRS.office(Xd); for (const k in once) hrs += HRS[k](once[k]); const people = hrs * 365 / 1900;
-    const op = { Power: x.kwh * s.power, 'Grinding balls': balls * s.balls, 'Liners and crusher wear': (lin + cl) * s.liners, Reagents: x.reag, Labour: people * 1900 * s.wage / T, 'Repair parts': direct * s.parts / 100 / T, Tailings: s.tailc }; if (x.heat) op['Heat for drying'] = x.heat;
+    const op = { Power: x.kwh * s.power, 'Grinding balls': balls * s.balls, 'Liners and crusher wear': (lin + cl) * s.liners, Reagents: x.reag, 'Other reagents and supplies': s.sup, Labour: people * 1900 * s.wage / T, 'Repair parts': direct * s.parts / 100 / T, Tailings: s.tailc }; if (x.heat) op['Heat for drying'] = x.heat;
     const opex = Object.values(op).reduce((a, b) => a + b, 0), nsr = x.nsr * s.price / 100, work = (opex + s.mine) * T * 10 / 52, cash = flow({ T, nsr, cost: opex + s.mine, capex, work }, s);
     return { T, h, L, area, equip, site, direct, ind, own, cont, plant, outside, capex, op, opex, kg: { balls, lin, cl }, people, nsr, work, full: nsr - opex - s.mine, ...cash };
   }
@@ -107,6 +120,6 @@ const Cost = (() => {
     }
     return { ore: G.ore, t: r.F.t, Ai: G.feed.Ai || 0.1, ms, nsr: r.money.nsr, reag: r.money.reag, heat: r.money.heat || 0, kwh: r.kpi.energy, tailc: tailc || 0 };
   }
-  return { CE, YR, up, K, C, machine, haul, wear, HRS, SEC, MINE, TAIL, DEF, RAMP, run, flow, even, read };
+  return { CE, YR, up, K, C, machine, haul, wear, HRS, SEC, MINE, MINES, SUP, TAIL, DEF, RAMP, run, flow, even, read };
 })();
 if (typeof module !== 'undefined') module.exports = Cost;

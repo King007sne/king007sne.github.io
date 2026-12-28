@@ -65,6 +65,31 @@ for n, x, k, rep, note in P:
     r = c.run(x, {**S, **k})
     out['run'].append([n, note, round(rep, 2), round(r['opex'], 2), round((r['opex'] / rep - 1) * 100)])
     print('%-32s reported %.2f  model %.2f  %+d%%' % (n, rep, r['opex'], out['run'][-1][4]), {a: round(b, 2) for a, b in r['lines'].items() if b}, 'people %d capex %d' % (r['people'], r['capex'] / MM))
-out['mean'] = dict(build=round(sum(abs(r[5]) for r in out['rows']) / len(out['rows'])), run=round(sum(abs(r[4]) for r in out['run']) / len(out['run'])), camm=round(sum(abs(r[3]) for r in out['camm']) / len(out['camm'])))
+# Casino 2022: read after the model was finished, so the first true test on a large copper plant
+r = c.run(big(120000, 29000, 44000, 2, 40, 300, 900, reag=1.07 / 1.25, kwh=19.2, Ai=0.265), {**S, 'power': 0.098 / 1.25, 'tailc': 0}); rep = (6.42 - 0.79) / 1.25
+out['run'].append(['Casino, plan 2022 (new)', 'C$6.42/t less C$0.79 for tailings, at 1.25', round(rep, 2), round(r['opex'], 2), round((r['opex'] / rep - 1) * 100)])
+
+# Smaller plants that make other products. One rule for all: 45 kWh/t (40 for platinum), $0.50/t of collector and frother, abrasion index 0.2, wages by country.
+# Without the extra line the model was too cheap for every one of them. One sum a tonne is fitted, and each plant is tested with the sum from the other seven
+def fine(tpd):
+    t = tpd / 24 / 0.92
+    return [dict(k='crush', id='jaw', X=tpd, kw=.3 * t), dict(k='crush', id='cone', X=tpd, kw=.5 * t), dict(k='tumble', id='ball', X=tpd, kw=18 * t, steel=1), dict(k='stir', id='vertimill', X=tpd * .2, kw=5 * t),
+            dict(k='fl', id='mech', X=tpd, kw=3 * t, nc=8, V=t * .1), dict(k='fl', id='mech', X=tpd, kw=3 * t, nc=8, V=t * .1), dict(k='fl', id='mech', X=tpd * .1, kw=t, nc=12, V=t * .02),
+            dict(k='thick', id='thhr', X=tpd * .06, n=2, kw=5, A=max(20, tpd * .009)), dict(k='filter', id='press', X=tpd * .12, kw=20, press=1), dict(k='tail', id='dam', X=tpd, kw=t)]
+CE = {2012: 584.6, 2017: 567.5, 2021: 708.8, 2022: 816.0, 2023: 797.9}
+Q = [('Greens Creek, 2021 result', 2094, 45, .17, 35.12 / .9072, 2021, 45, '$35.12 a short ton'), ('Keno Hill, plan 2024', 400, 45, .17, 47.04, 2023, 45, '$47.04/t'), ('El Porvenir, plan 2023', 6080, 15, .08, 13.07, 2023, 45, '$13.07/t'),
+     ('777 at Flin Flon, plan 2012', 6000, 45, .04, 13.38, 2012, 45, 'C$13.38/t at 1.00'), ('Juanicipio, plan 2017', 4000, 15, .09, 20.37, 2017, 45, '$20.37/t'), ('Neves-Corvo, plan 2024', 14000, 25, .10, 68.9 / 5.1 * 1.05, 2022, 45, 'EUR 68.9 million for 5.1 Mt at 1.05'),
+     ('Nova, year to June 2023', 4115, 45, .17, 69.9 / 1.502 * .67, 2023, 45, 'A$69.9 million for 1.50 Mt at 0.67'), ('Rustenburg, plan 2022', 34400, 15, .08, 235 / 16.4, 2022, 40, 'R235/t at 16.4')]
+W = []
+for n, tpd, wage, power, rep, yr, kwh, note in Q:
+    r = c.run(dict(t=tpd / 24 / .92, ms=fine(tpd), nsr=0, reag=.5, kwh=kwh, Ai=.2), {**S, 'haul': 0, 'tailc': 0, 'wage': wage, 'power': power}); W.append((n, note, rep * CE[2023] / CE[yr], r['opex']))
+def extra(L):
+    from scipy.optimize import least_squares
+    return least_squares(lambda p: [math.log((m + p[0]) / rep) for _, _, rep, m in L], [7.0], loss='soft_l1', f_scale=.3).x[0]
+out['factor']['sup'] = round(extra(W), 1); out['small'] = []
+for i, (n, note, rep, m) in enumerate(W):
+    v = m + extra(W[:i] + W[i + 1:]); out['small'].append([n, note, round(rep, 1), round(v, 1), round((v / rep - 1) * 100), round((m / rep - 1) * 100)]); print('%-30s reported %5.1f  left out %5.1f %+d%%  without the line %+d%%' % (n, rep, v, out['small'][-1][4], out['small'][-1][5]))
+print('other reagents and supplies', out['factor']['sup'])
+out['mean'] = dict(small=round(sum(abs(r[4]) for r in out['small']) / len(W)), smallwas=round(sum(abs(r[5]) for r in out['small']) / len(W)), build=round(sum(abs(r[5]) for r in out['rows']) / len(out['rows'])), run=round(sum(abs(r[4]) for r in out['run']) / len(out['run'])), camm=round(sum(abs(r[3]) for r in out['camm']) / len(out['camm'])))
 print(out['mean'])
 pathlib.Path(__file__).with_name('results').joinpath('cost.json').write_text(json.dumps(out, indent=1))
