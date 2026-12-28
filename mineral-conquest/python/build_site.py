@@ -46,8 +46,8 @@ def lessons():
     (ROOT / "lessons.js").write_text("// Made by python/build_site.py. Edit the files in python/lessons instead\nconst LESSONS = " + json.dumps(out, ensure_ascii=False, indent=0) + ";\n", encoding="utf-8")
 
 
-MENU = [("index.html", "Home"), ("sim.html", "Simulator"), ("circuit.html", "Optimiser"), ("learn.html", "Python lessons"),
-        ("machines.html", "Machines in 3D"), ("lab.html", "Problem lab"), ("daily.html", "Daily problem"), ("case.html", "Case study")]
+MENU = [("index.html", "Home"), ("sim.html", "Simulator"), ("circuit.html", "Optimiser"), ("learn.html", "Python"),
+        ("machines.html", "Machines"), ("elements.html", "Mechanics"), ("lab.html", "Problem lab"), ("daily.html", "Daily problem"), ("case.html", "Case study")]
 
 
 def menu(page):
