@@ -43,7 +43,7 @@ const Control = (() => {
         let ff = 0; if ((i === 0 && (c.ff || c.dec)) || (i > 0 && c.dec)) ff = cl(c.fi(before / (c.kv * Math.sqrt(Math.max(0.05, c.head(i))))), 0, 1) - c.open;
         const u = c.pid[i].step(c.sp[i], c.lv[i], dt, ff); c.buf[i].push(u); c.u[i] = c.buf[i].shift(); F[i] = c.kv * c.f(c.u[i]) * Math.sqrt(c.head(i)); before = c.kv * c.f(u) * Math.sqrt(c.head(i));
       }
-      for (let i = 0; i < c.n; i++) { const e = c.lv[i] - c.sp[i]; c.iae[i] += Math.abs(e) * dt; c.ise[i] += e * e * dt; c.lv[i] = cl(c.lv[i] + ((i ? F[i - 1] : qin) - F[i]) / c.A * dt, 0, 5.2); }
+      for (let i = 0; i < c.n; i++) { const e = c.lv[i] - c.sp[i]; c.iae[i] += Math.abs(e) * dt; c.ise[i] += e * e * dt; c.lv[i] = cl(c.lv[i] + ((i ? F[i - 1] : qin) - F[i]) / c.A * dt, 0, c.y + 1.1); }
       c.F = F; c.t += dt;
     }
   }

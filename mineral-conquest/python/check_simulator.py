@@ -2,7 +2,8 @@
 
 1. Banks: flotation.py works out every flotation bank again and compares each class and size.
 2. Balance: solids, metal and water are added up around every machine and the whole plant.
-3. Machines: machines.py works out crushers, screens, mills, cyclones, thickeners, filters and coal washers again.
+3. Machines: machines.py works out crushers, screens, mills, cyclones, thickeners, filters, coal washers,
+   leach tanks, magnets, clay scrubbers and dryers again.
 4. Pipes: pipes.py checks the speed of every pumped slurry pipe of the P&ID (one plant in ten).
 
     python check_simulator.py [number of random plants, 200 if left out]
@@ -12,6 +13,17 @@ import flotation, machines, pipes
 from fit_minerals import HERE, Bridge
 
 ORES = ["copper", "gold", "silver", "platinum", "nickel", "zinc", "lead", "coal"]
+# Ready drawings with the machines that the guided plants do not have
+def extra(rnd):
+    U = rnd.uniform; r = rnd.choice(["cil", "magnetite", "hgms", "scrub", "dry"]); f = dict(t=round(U(120, 420), 1))
+    if r == "cil": return dict(plant="gold", ready=r, feed=dict(f, head=U(1, 9)), set=dict(cil=dict(nL=rnd.randint(0, 5), nA=rnd.randint(4, 9), cn=U(120, 450), o2=U(5, 20), dead=U(1, 20), conc=U(8, 25), sol=U(38, 50), ct=rnd.choice([0, 8]))))
+    if r == "magnetite": return dict(plant=r, ready=r, feed=dict(t=U(300, 650), head=U(18, 35), P5=U(35, 80)), set=dict(wlims=dict(r=U(95, 99.5), sol=U(25, 40))))
+    if r == "hgms":
+        o = rnd.choice(["hematite", "chromite"]); return dict(plant=o, ready=r, feed=dict(t=U(120, 220)), set=dict(slon=dict(B=U(.2, 1), sol=U(15, 30)), slonc=dict(B=U(450, 1200), sol=U(15, 30))))
+    if r == "scrub": return dict(plant=rnd.choice(["copper", "gold", "nickel", "zinc"]), ready=r, feed=f, set=dict(scrub=dict(D=U(2, 4.8), LD=U(1.8, 3), J=U(15, 35), cs=U(30, 55), cy=U(3, 30), tau=U(1, 8))))
+    return dict(plant=rnd.choice(["copper", "nickel", "zinc", "lead"]), ready=r, feed=f, set={k: dict(mo=U(1, 7)) for k in ("drot", "dflash", "dsteam")})
+
+
 total = lambda L, k: sum(s[k] for s in L)
 
 
@@ -25,6 +37,7 @@ def main(n):
     b, rnd = Bridge(), random.Random(7); jobs = []
     for o in ORES: jobs += [dict(plant=o)] + [dict(plant=o, site=s) for s in ask(b, sites=o)]
     usual = dict(copper=.6, gold=4, silver=225, platinum=3.6, nickel=1.8, zinc=5.5, lead=2, coal=28)
+    if n > 60: jobs += [extra(rnd) for _ in range(max(20, n // 5))]
     while len(jobs) < n:
         o = rnd.choice(ORES); job = dict(plant=o, head=usual[o] * rnd.uniform(.6, 1.5), t=rnd.uniform(.6, 1.05))
         if len(jobs) % 2: job["swap"] = rnd.randrange(1, 10 ** 6)      # other machines in the same places

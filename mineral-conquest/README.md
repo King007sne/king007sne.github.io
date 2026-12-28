@@ -10,11 +10,12 @@ This is a project by Sinethemba Nxumalo, BEng Chemical Engineering graduate. It 
 
 ## What is in it
 
-- **Simulator** (`sim.html`): draw a circuit from crushing to tailings for eight minerals, then turn it into a drawing set and save it as a PDF. The set has a flow diagram, P&IDs, equipment, line, instrument and interlock lists, typical details and symbols. Computers only.
+- **Simulator** (`sim.html`): draw a circuit from crushing to tailings for eleven ores, then turn it into a drawing set and save it as a PDF. The set has a flow diagram, P&IDs, equipment, line, instrument and interlock lists, typical details and symbols. Computers only.
 - **Machines in 3D** (`machines.html`): 44 machines to explode, section and run, with part-by-part mechanics and fault finding. `cad.js` is the 3D engine and `machines-*.js` hold the models.
 - **Mechanics** (`elements.html`): 14 lessons on bearings, gears, seals, shafts, couplings, belts, oil systems and hydraulics, each with a 3D model, calculators and links to the machines that use the part. The models are in `elements-*.js`.
 - **Gold leaching** (`leach.html`): cyanide leaching and carbon adsorption, CIP or CIL, compared with six measured plants.
 - **Magnetic separation** (`magnet.html`): magnetite on drums, and hematite and chromite in strong fields.
+- **Free and locked grains** (`liberation.html`), **Sampling and metal accounting** (`sampling.html`), **Conveyors, bins and stockpiles** (`handling.html`), **Water, dust and safety** (`water.html`): models in `support.js`, repeated in `python/support.py`.
 - **Process control** (`control.html`): level loops in a row of flotation cells, and three loops on a grinding mill.
 - **Sources and accuracy** (`sources.html`): every source on the site, and how close each model came.
 - **Optimiser, problem lab and daily problem**: smaller tools for practice.
@@ -33,9 +34,9 @@ Python checks the simulator. It runs in the background of the web page, a few se
 
 - `python/flotation.py`, `balance.py`, `machines.py` and `pipes.py` work out the circuit again. `sensitivity.py` and `lab_fit.py` serve the tools on the Checks page.
 - `python/fit_minerals.py` fits seven minerals to published plant results. It needs NumPy, SciPy and Node.js.
-- `python/check_simulator.py` compares Python with the simulator on hundreds of plants. The last run: 727 plants, 6,146 machines of 37 types, 2,533 flotation banks and 920 pipes, with no failure.
+- `python/check_simulator.py` compares Python with the simulator on hundreds of plants. The last run: 711 plants, 6,100 machines of 43 types, 2,035 flotation banks and 782 pipes, with no failure.
 - `python/mechanics.py` repeats the 20 calculators of the mechanics lessons, and `check_mechanics.py` compares them on 6,000 cases.
-- `python/sections.py` repeats the leaching, magnet and control models, and `check_sections.py` compares them. `fit_leach.py` and `fit_magnet.py` match them to published data. `gather_sources.py` builds the list of sources.
+- `python/sections.py` repeats the leaching, magnet and control models, `support.py` repeats the sampling, handling, liberation and water models, and `check_sections.py` compares them. `fit_leach.py`, `fit_magnet.py` and `fit_liberation.py` match them to published data. `gather_sources.py` builds the list of sources.
 - `python/test_tools.py` tests the curve fitter.
 
 ## P&ID sources

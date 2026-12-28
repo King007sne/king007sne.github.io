@@ -83,3 +83,46 @@ def loops(x, u, sp, gains, hours, hard):
             if v == w or (v - w) * d < 0: I[i] += d
         u = [ratio[0] * o[0], o[0], ratio[1] * o[0], o[2], o[1]]; d = mill(x, u, hard)[0]; x = [a + b * dt for a, b in zip(x, d)]
     return mill(x, u, hard)[1] + u
+
+
+# ---------- Loops that open from the drawing board ----------
+def live(kind, w, tc, d, time):
+    """Sump level, cyanide or dryer moisture under a PI controller, stepped here again. Returns the SIMC settings and eight readings after a change of size d."""
+    top = 1e6
+    if kind == "level":
+        V = w["Q"] / 60 * w.get("hold", 2); q = w["Q"] / 60; h, sp, u0, lo, hi, sign, top = .1, 50, 1 / 1.6, .1, 1, -1, 100; ks = 1.6 * q / V * 100
+        rate = lambda y, u: (q * d - (1.6 * q * u if y > .5 else 0)) / V * 100; K, Ti = 1 / (ks * (tc + h)), 4 * (tc + h)
+    elif kind == "cn":
+        a = w["Q"] / w["V"] / 60; h, sp = 10, w["sp"]; u0 = sp + (3.43 + .0147 * sp) / 60 / a; lo, hi, sign = 0, 3 * u0, 1; T = 1 / (a + .0147 / 60)
+        rate = lambda y, u: a * (u - y) - d * (3.43 + .0147 * y) / 60; K, Ti = T / (a * T * (tc + h)), min(T, 4 * (tc + h))
+    else:
+        t, m, eff, sp, h, T = w["t"], w["w"], w["eff"], w["sp"], 2, 5
+        def wet(u, d): x = m * d; v = min(max((u * eff * 1000 - 75 * (.75 * t + 4.18 * x)) / 2257, 0), x); return 100 * (x - v) / (t + x - v)
+        u0 = (75 * (.75 * t + 4.18 * m) + 2257 * (m - t * sp / (100 - sp))) / 1000 / eff; lo, hi, sign = 0, 2 * u0, -1
+        rate = lambda y, u: (wet(u, d) - y) / T; k = (wet(.99 * u0, 1) - wet(1.01 * u0, 1)) / (.02 * u0); K, Ti = T / (k * (tc + h)), min(T, 4 * (tc + h))
+    dt = h / 20; y, I, old = sp, 0.0, [u0] * 20; n = round(time / dt); out = []
+    for i in range(1, n + 1):
+        e = sign * (sp - y); step = K * e * dt / Ti; v = u0 + K * e + I + step; u = min(max(v, lo), hi)
+        if u == v or (v - u) * step < 0: I += step
+        old.append(u); y = min(max(y + rate(y, old.pop(0)) * dt, 0), top)
+        if i % (n // 8) == 0: out.append(y)
+    return [K, Ti] + out
+
+
+def cells(n, V, y, q, K, Ti, ff, dec, feed, lag=3.0, drop=.8, dt=.25, start=400, steps=2000):
+    """A row of flotation cells after Kämpjärvi and Jämsä-Jounela (2003), each with a PI level loop on a straight-line valve.
+    Returns the levels and the first valve every eighth of the run"""
+    area, kv = V / y, q / (.5 * drop ** .5); level = [y] * n; held = [0.0] * n; line = [[.5] * max(1, math.floor(lag / dt + .5)) for _ in range(n)]; out = []
+    def head(i): return max(0.0, level[i] - (level[i + 1] if i < n - 1 else y) + drop)
+    for k in range(1, start + steps + 1):
+        qin = before = q * (feed if k > start else 1.0); flow = []
+        for i in range(n):
+            h = head(i); extra = 0.0
+            if (i == 0 and (ff or dec)) or (i > 0 and dec): extra = min(1.0, max(0.0, before / (kv * max(.05, h) ** .5))) - .5
+            e = level[i] - y; di = K * e * dt / Ti; v = .5 + extra + K * e + held[i] + di; u = min(1.0, max(0.0, v))
+            if v == u or (v - u) * di < 0: held[i] += di
+            line[i].append(u); flow.append(kv * line[i].pop(0) * h ** .5); before = kv * u * h ** .5
+        opened = [flow[0] / (kv * head(0) ** .5) if head(0) > 0 else 0.0]
+        level = [min(y + 1.1, max(0.0, level[i] + ((flow[i - 1] if i else qin) - flow[i]) / area * dt)) for i in range(n)]
+        if k > start and (k - start) % (steps // 8) == 0: out += level + opened
+    return out

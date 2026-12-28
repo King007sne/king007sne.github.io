@@ -8,12 +8,25 @@ import re, shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-MENU = [("index.html", "Home"), ("sim.html", "Simulator"), ("circuit.html", "Optimiser"), ("machines.html", "Machines"), ("elements.html", "Mechanics"), ("leach.html", "Gold leaching"), ("magnet.html", "Magnets"), ("control.html", "Control"), ("lab.html", "Problem lab"), ("daily.html", "Daily problem"), ("sources.html", "Sources")]
+MENU = [("index.html", "Home"), ("sim.html", "Simulator"), ("circuit.html", "Optimiser"), ("machines.html", "Machines"), ("elements.html", "Mechanics"), ("leach.html", "Gold leaching"), ("magnet.html", "Magnets"), ("control.html", "Control"), ("sampling.html", "Sampling"), ("handling.html", "Handling"), ("liberation.html", "Liberation"), ("water.html", "Water and safety"), ("lab.html", "Problem lab"), ("daily.html", "Daily problem"), ("sources.html", "Sources")]
+TOPICS = [("Equipment", ["machines.html", "elements.html"]), ("Processes", ["leach.html", "magnet.html", "liberation.html", "control.html"]), ("Plant", ["sampling.html", "handling.html", "water.html"])]
+
+
+def topics(page):
+    name = dict(MENU); inside = any(page in p for _, p in TOPICS)
+    lists = "".join(f'<div><b>{t}</b>' + "".join(f'<a href="{f}"{" aria-current=page" if f == page else ""}>{name[f]}</a>' for f in p) + "</div>" for t, p in TOPICS)
+    return f'<button type="button" class="mct" popovertarget="mcp"{" aria-current=true" if inside else ""}>Topics</button>', f'<div id="mcp" popover>{lists}</div>'
 
 
 def menu(page):
-    links = "".join(f'<a href="{f}"{" aria-current=page" if f == page else ""}>{n}</a>' for f, n in MENU) + '<a href="https://king007sne.github.io/">Portfolio</a>'
-    return f'<!--menu--><a class="skip" href="#content">Skip to the content</a><div class="mc" role="banner"><a class="mc-home" href="index.html"><img src="badge.webp" width="44" height="50" alt=""><b>Mineral Conquest</b></a><nav aria-label="Main">{links}</nav></div><span id="content" tabindex="-1"></span><!--/menu-->'
+    button, box = topics(page); hidden = {f for _, p in TOPICS for f in p}; links = ""
+    for f, n in MENU:
+        if f in hidden:
+            links, button = links + button, ""      # the button stands where the first topic was
+        else:
+            links += f'<a href="{f}"{" aria-current=page" if f == page else ""}>{n}</a>'
+    links += '<a href="https://king007sne.github.io/">Portfolio</a>'
+    return f'<!--menu--><a class="skip" href="#content">Skip to the content</a><div class="mc" role="banner"><a class="mc-home" href="index.html"><img src="badge.webp" width="44" height="50" alt=""><b>Mineral Conquest</b></a><nav aria-label="Main">{links}</nav></div>{box}<span id="content" tabindex="-1"></span><!--/menu-->'
 
 
 FOOT = '<!--foot--><div class="mcf" role="contentinfo"><p><b>Mineral Conquest</b> is a project by <a href="https://king007sne.github.io/">Sinethemba Nxumalo</a>, BEng Chemical Engineering graduate. <a href="index.html#about">About and contact</a>. <a href="index.html#credits">Photo credits</a></p><p>For study and early screening. Use site data and site procedures for decisions on a real plant.</p><p>© 2026 Sinethemba Nxumalo. All rights reserved. Pyodide and the photos belong to their owners and keep their own licences.</p></div><!--/foot-->'
@@ -21,10 +34,12 @@ FOOT = '<!--foot--><div class="mcf" role="contentinfo"><p><b>Mineral Conquest</b
 
 def pages():
     for page, _ in MENU:
-        if page == "sim.html":
-            continue
         f = ROOT / page
         t = f.read_text(encoding="utf-8")
+        if page == "sim.html":      # it has its own menu, and only the topics are shared
+            t = re.sub(r"<!--topics-->.*?<!--/topics-->", lambda _: "<!--topics-->" + "".join(topics(page)) + "<!--/topics-->", t, flags=re.S)
+            f.write_text(t, encoding="utf-8")
+            continue
         t = re.sub(r"<!--menu-->.*?<!--/menu-->|<!--foot-->.*?<!--/foot-->", "", t, flags=re.S)
         t = re.sub(r"(<body[^>]*>)", lambda m: m[1] + menu(page), t, count=1)
         t = t.replace("</body>", FOOT + "</body>")

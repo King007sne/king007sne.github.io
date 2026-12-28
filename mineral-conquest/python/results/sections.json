@@ -1,32 +1,187 @@
 {
+ "support": [
+  [
+   "Sampling error, low-grade gold, three steps",
+   16.357522820257124,
+   16.3,
+   "%",
+   "gyafl"
+  ],
+  [
+   "The same without fine grinding",
+   37.40062160072572,
+   37.2,
+   "%",
+   "gyafl"
+  ],
+  [
+   "Sampling error, high-grade gold",
+   13.299731320174946,
+   13.3,
+   "%",
+   "gyafl"
+  ],
+  [
+   "Error of a platinum shipment",
+   8.198170527623832,
+   8.2,
+   "%",
+   "lbma"
+  ],
+  [
+   "Belt pull, CEMA steps",
+   1380.705226073875,
+   1394.145,
+   "lb",
+   "jom"
+  ],
+  [
+   "Motor power, this page against CEMA",
+   19.816334046828047,
+   21.496630612132908,
+   "kW",
+   "jom"
+  ],
+  [
+   "Motor power, this page against DIN",
+   21.539421817041823,
+   22.36,
+   "kW",
+   "jom"
+  ],
+  [
+   "Belt capacity, 1 000 mm at 2 m/s",
+   811.2133480629994,
+   795,
+   "m\u00b3/h",
+   "meka"
+  ],
+  [
+   "Mass flow limit of a cone",
+   30.186335210104744,
+   28,
+   "\u00b0",
+   "chase"
+  ],
+  [
+   "Smallest opening that does not arch",
+   0.15804208414155343,
+   0.161,
+   "m",
+   "chase"
+  ],
+  [
+   "Pressure at the bottom of a silo",
+   35.68189407686162,
+   35.668,
+   "kPa",
+   "chase"
+  ],
+  [
+   "Mass of a conical pile",
+   56.46516732828957,
+   56,
+   "kt",
+   "pile"
+  ],
+  [
+   "Live share, one outlet",
+   17.05460068722337,
+   17,
+   "%",
+   "pile"
+  ],
+  [
+   "Live share, two outlets",
+   23.51876414418973,
+   24.9,
+   "%",
+   "pile"
+  ],
+  [
+   "Live share, three outlets",
+   26.73092674580475,
+   26.5,
+   "%",
+   "pile"
+  ],
+  [
+   "Ionic strength of standard plant water",
+   24.110440233108474,
+   21,
+   "mmol/L",
+   "spw"
+  ]
+ ],
+ "empty": [
+  [
+   20,
+   79.77646727326479,
+   80.73333333333333
+  ],
+  [
+   50,
+   59.54174825933981,
+   63.6
+  ],
+  [
+   100,
+   25.047957816962878,
+   28.666666666666668
+  ]
+ ],
  "models": {
   "Gold leaching": {
-   "cases": 200,
-   "gap": 3.158402293373239e-14
+   "cases": 400,
+   "gap": 5.380009865693058e-14
   },
   "Magnetite drums": {
-   "cases": 200,
-   "gap": 3.6986180414682606e-16
+   "cases": 400,
+   "gap": 4.650463042579109e-16
   },
   "High intensity": {
-   "cases": 200,
+   "cases": 400,
    "gap": 7.819224572695796e-16
   },
   "Pull on a grain": {
-   "cases": 200,
-   "gap": 4.893292261000222e-16
+   "cases": 400,
+   "gap": 6.780109592680197e-16
   },
   "Control margins": {
-   "cases": 40,
-   "gap": 2.2387552339302914e-06
+   "cases": 80,
+   "gap": 2.2146229901862953e-06
   },
   "Mill model": {
-   "cases": 20,
-   "gap": 4.038872872315353e-15
+   "cases": 40,
+   "gap": 9.013994481372748e-14
+  },
+  "Loops on the drawing board": {
+   "cases": 300,
+   "gap": 2.2686813130403118e-14
+  },
+  "Level in a row of cells": {
+   "cases": 100,
+   "gap": 2.646547253694325e-16
+  },
+  "Sampling and metal accounting": {
+   "cases": 1600,
+   "gap": 1.3700957890465798e-08
+  },
+  "Conveyors, bins and stockpiles": {
+   "cases": 920,
+   "gap": 1.9296856636691194e-11
+  },
+  "Locked and free grains": {
+   "cases": 65,
+   "gap": 5.092486117441982e-16
+  },
+  "Water, dust, gas and noise": {
+   "cases": 1600,
+   "gap": 7.243792296372071e-15
   },
   "Mill with three loops": {
    "cases": 4,
-   "gap": 1.5801107339511302e-15
+   "gap": 8.026155939948525e-16
   }
  },
  "published": [

@@ -2,7 +2,7 @@
    Audit.run(G, r) returns {rows, plant, two, n, bad}. */
 const Audit = (() => {
   const N_ = typeof Plant === 'undefined', P = N_ ? require('./plant.js') : Plant, M = N_ ? require('./model.js') : Model, F_ = N_ ? require('./flow.js') : Flow, E = F_.E, NS = P.NS, sum = a => { let t = 0; for (const v of a) t += v; return t; }, TOL = 1e-3;
-  const BREAK = { crush: 1, sag: 1, tumble: 1, stir: 1 };
+  const BREAK = { crush: 1, sag: 1, tumble: 1, stir: 1, scrub: 1 };
   const total = L => { const s = { t: 0, w: 0, cu: 0, m: new Float64Array(NS), c: L.length && L.every(v => v.c || !(v.t > 1e-9)) && L.some(v => v.c) ? [0, 1, 2, 3, 4, 5].map(() => 0) : null }; for (const v of L) { s.t += v.t; s.w += v.w; s.cu += v.cu; for (let i = 0; i < NS; i++) s.m[i] += v.m[i]; if (s.c && v.c) for (let j = 0; j < 6; j++) s.c[j] += sum(v.c[j]); } return s; };
   function run(G, r) {
     return M.withOre(G.ore, o => {

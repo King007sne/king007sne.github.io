@@ -3,7 +3,7 @@
 machine(m, X, S) takes one machine as plain data (settings, streams and what the simulator found)
 and gives a list of [figure, simulator, Python, largest gap allowed]. Sizes are in mm, flows in t/h, power in kW.
 """
-from math import ceil, exp, log, log10, pi
+from math import ceil, exp, log, log10, pi, sin, sqrt, radians
 
 TN = [1, 2, 4, 10, 25, 50, 75]                      # JKMRC breakage table: % finer than 1/n of the size
 TT = {10: [100, 49.6, 21.2, 10, 5.4, 3.3, 2.8], 20: [100, 74.9, 45, 20, 10.3, 7.2, 5.7], 30: [100, 85.2, 61.4, 30, 15.7, 10.8, 8.1]}
@@ -181,7 +181,49 @@ def washer(m, X, S):
     return [["Clean coal, t/h", m["out"][0]["t"], clean, 0.01], ["Power, kW", m["kw"], s["t"] * m["c"]["kwh"] / MOTOR, 0.012]]
 
 
-KINDS = dict(crush=crusher, screen=screen, desl=screen, sag=sag, tumble=mill, stir=mill, thick=thickener, filter=filters, coal=washer, small=washer)
+def tanks(m, X, S):
+    """Gold leaching with carbon. The balances of all the tanks are solved as one set of linear equations in sections.py."""
+    import sections
+    s, p, z = m["in"], m["p"], m["z"]
+    if not z: return []
+    q = dict(m["c"]); head = s["cu"] / s["t"] * 1e6; dead = head * min(.95, p["dead"] / 100 * (finer(s["m"], S, .8) * 1000 / 75) ** .66)
+    q.update(t=s["t"], solids=100 * s["t"] / (s["t"] + s["w"]), sg=m["ore"]["rho"], head=head, dead=dead, cil=0, ct=p["ct"] or max(.5, .03 * s["w"]), **{k: p[k] for k in ("cn", "o2", "nL", "vL", "nA", "vA", "conc")})
+    y = sections.leach(q); n = int(p["nL"] + p["nA"]); gold = q["ct"] / 24 * (y[2 * n] - q["Ye"]) / 1e6; kw = (p["nL"] * p["vL"] + p["nA"] * p["vA"]) * .05 / MOTOR
+    return [["Gold left in the solids, g/t", z["S"], y[n - 1], 1e-3], ["Gold left in solution, mg/L", z["last"], y[2 * n - 1], 1e-3], ["Loaded carbon, g/t", z["loaded"], y[2 * n], 1e-3], ["Cyanide at the end, mg/L", z["cn"], y[-3], 1e-3], ["Gold recovered, g/h", m["out"][1]["cu"] * 1e6, min(gold, s["cu"] * .9999) * 1e6, 1e-3], ["Power, kW", m["kw"], kw, .012]]
+
+
+def magnet(m, X, S):
+    s, p, c = m["in"], m["p"], m["c"]; V = min(s["cu"] / c["G"], s["t"]); Q = s["t"] - V
+    if c["hi"]:
+        a, b, k, n = c["k"]; x = 1 / (1 / (a * p["B"]) + 1 / (a * b)); caught, rock = V * (1 - exp(-x)), Q * (1 - exp(-k * x ** n))
+    else:
+        silica = 5 * (finer(s["m"], S, .8) * 1000 / c["P5"]) ** 1.256; fe = max(20, 72.01 - .9021 * silica); locked = min(Q, V * (72.36 / fe - 1))
+        caught, rock = V * p["r"] / 100, locked * p["r"] / 100 + (Q - locked) * .0145
+    a, b = m["out"]; t = caught + rock
+    return [["Product, t/h", a["t"], t, 2e-3], ["Metal in the product, t/h", a["cu"], caught * c["G"], 2e-3], ["Rest, t/h", b["t"], s["t"] - t, 2e-3], ["Water with the product, t/h", a["w"], min(s["w"] * .95, t * 2 / 3), 2e-3]]
+
+
+def scrubber(m, X, S):
+    s, p, z = m["in"], m["p"], m["z"]; flow = s["t"] / m["ore"]["rho"] + s["w"]; R = p["D"] / 2; held = pi * R * R * p["D"] * p["LD"] * p["J"] / 100
+    time = held * p["n"] / flow * 60; free = 1 - exp(-time / p["tau"])
+    # The load is a segment of the circle. Its angle and centre are found by adding up thin strips
+    n = 20000; lo, hi = -R, R
+    for _ in range(50):
+        y = (lo + hi) / 2; h = y / R; area = R * R * (pi / 2 + h * sqrt(max(0, 1 - h * h)) + __import__("math").asin(h)); lo, hi = (y, hi) if area < pi * R * R * p["J"] / 100 else (lo, y)
+    d = (lo + R) / n; ys = [-R + (i + .5) * d for i in range(n)]; w = [2 * sqrt(max(0, R * R - v * v)) for v in ys]; arm = -sum(a * v for a, v in zip(w, ys)) / sum(w)
+    rpm = p["cs"] / 100 * 42.3 / sqrt(p["D"]); kw = held * (s["t"] + s["w"]) / flow * 9.81 * arm * sin(radians(35)) * 2 * pi * rpm / 60 * p["n"] / MOTOR
+    slimes = sum(v for x, v in zip(X, m["out"][0]["m"]) if x < .02) - sum(v for x, v in zip(X, s["m"]) if x < .02); coarse = sum(v for x, v in zip(X, s["m"]) if x > .1)
+    return [["Time in the drum, min", z["time"], time, 1e-3], ["Slimes made, t/h", slimes, min(s["t"] * p["cy"] / 100 * free, coarse * .9), 5e-3], ["Power, kW", m["kw"], kw, .012]]
+
+
+def dryer(m, X, S):
+    s, p, c = m["in"], m["p"], m["c"]; left = min(s["w"], s["t"] / (1 / (p["mo"] / 100) - 1)); steam = s["w"] - left
+    heat = (75 * (.75 * s["t"] + 4.18 * s["w"]) + 2257 * steam) / 1000 / c["eff"] if steam > 0 else 0
+    fan = steam * c["gas"] * 383 / 273 / 3600 * 3 / .65 / MOTOR
+    return [["Water left, t/h", m["out"][0]["w"], left, 1e-3], ["Heat, GJ/h", m["z"]["Q"], heat, 1e-3], ["Fan power, kW", m["kw"], fan, .012]]
+
+
+KINDS = dict(leach=tanks, mag=magnet, scrub=scrubber, dryer=dryer, crush=crusher, screen=screen, desl=screen, sag=sag, tumble=mill, stir=mill, thick=thickener, filter=filters, coal=washer, small=washer)
 KINDS["class"] = classifier
 
 
