@@ -13,6 +13,10 @@ This is a project by Sinethemba Nxumalo, BEng Chemical Engineering graduate. It 
 - **Simulator** (`sim.html`): draw a circuit from crushing to tailings for eight minerals, then turn it into a drawing set and save it as a PDF. The set has a flow diagram, P&IDs, equipment, line, instrument and interlock lists, typical details and symbols. Computers only.
 - **Machines in 3D** (`machines.html`): 44 machines to explode, section and run, with part-by-part mechanics and fault finding. `cad.js` is the 3D engine and `machines-*.js` hold the models.
 - **Mechanics** (`elements.html`): 14 lessons on bearings, gears, seals, shafts, couplings, belts, oil systems and hydraulics, each with a 3D model, calculators and links to the machines that use the part. The models are in `elements-*.js`.
+- **Gold leaching** (`leach.html`): cyanide leaching and carbon adsorption, CIP or CIL, compared with six measured plants.
+- **Magnetic separation** (`magnet.html`): magnetite on drums, and hematite and chromite in strong fields.
+- **Process control** (`control.html`): level loops in a row of flotation cells, and three loops on a grinding mill.
+- **Sources and accuracy** (`sources.html`): every source on the site, and how close each model came.
 - **Optimiser, problem lab and daily problem**: smaller tools for practice.
 
 ## Run it on your computer
@@ -31,6 +35,7 @@ Python checks the simulator. It runs in the background of the web page, a few se
 - `python/fit_minerals.py` fits seven minerals to published plant results. It needs NumPy, SciPy and Node.js.
 - `python/check_simulator.py` compares Python with the simulator on hundreds of plants. The last run: 727 plants, 6,146 machines of 37 types, 2,533 flotation banks and 920 pipes, with no failure.
 - `python/mechanics.py` repeats the 20 calculators of the mechanics lessons, and `check_mechanics.py` compares them on 6,000 cases.
+- `python/sections.py` repeats the leaching, magnet and control models, and `check_sections.py` compares them. `fit_leach.py` and `fit_magnet.py` match them to published data. `gather_sources.py` builds the list of sources.
 - `python/test_tools.py` tests the curve fitter.
 
 ## P&ID sources

@@ -1,0 +1,13 @@
+// Runs the page models for python/check_sections.py
+const path = require('path'), r = f => require(path.join(__dirname, '..', f)), L = r('leach.js'), M = r('magnet.js'), C = r('control.js');
+const run = {
+  leach: p => { const o = L.run(p); return [...o.stages.map(s => s.S), ...o.stages.map(s => s.C), ...o.A.map(s => s.Y), o.cnEnd, o.rec, o.lock]; },
+  lims: p => { const o = M.lims(p); return [o.fe, o.rec, o.mass, o.E]; }, fit: () => M.FIT, ores: () => M.ORES, base: () => [L.BASE, M.BASE], high: q => { const o = M.high(q.id, q.B, q).out; return [o.mass, o.grade, o.rec]; },
+  pull: q => { const o = M.pull(q.m, q.f, q.d, q.B); return [o.ratio, o.v, M.MINERALS[q.m], o.b, o.grad]; }, margins: q => { const o = C.margins(q.ks ? { T: Infinity, ks: q.ks, h: q.h } : q, { K: q.K, Ti: q.Ti || Infinity, Td: q.Td }); return [o.gm, o.pm, o.Ms]; },
+  mill: q => { const o = C.mill(Object.fromEntries(['mw', 'ms', 'mf', 'mr', 'mb', 'sw', 'ss', 'sf'].map((k, i) => [k, q.x[i]])), { MIW: q.u[0], MFS: q.u[1], MFB: q.u[2], SFW: q.u[3], CFF: q.u[4] }, { ...C.MP, hard: q.hard }), d = o.d; return [d.mw, d.ms, d.mf, d.mr, d.mb, d.sw, d.ss, d.sf, o.pse, o.power, o.fill, o.level, o.out]; },
+  loops: q => { const [a, b, c] = q.gains, m = new C.Mill(), P = (g, u0, lo, hi, dir) => new C.PID({ K: g[0], Ti: g[1], u0, lo, hi, dir }); m.P.hard = q.hard; m.pid = { load: P(a, 65.2, 0, 110, 1), sump: P(b, 374, 100, 600, -1), size: P(c, 140.5, 20, 300, 1) }; m.sp = { load: q.sp[0], sump: q.sp[1], size: q.sp[2] }; for (let i = 0; i < Math.round(q.hours * 1800); i++) m.step(); return [m.r.pse, m.r.power, m.r.fill, m.r.level, m.r.out, m.u.MIW, m.u.MFS, m.u.MFB, m.u.SFW, m.u.CFF]; },
+  profile: q => { const d = L.PLANTS.find(p => p.id === q.id); d.F = q.F; const o = L.profile(d, q.kM, q.K, q.Ye); return [...o.map(a => a[0]), ...o.map(a => a[1])]; },
+  cells: q => { const c = new C.Cells(q.o); for (let i = 0; i < 400; i++) c.step(); c.iae.fill(0); c.feed = q.feed; for (let i = 0; i < 2000; i++) c.step(); return c.iae; }, slope: q => C.slope(q),
+  survey: () => C.SURVEYS.map(s => { const m = new C.Mill({ u: { MIW: s[0], MFS: s[1], MFB: s[2], SFW: s[3], CFF: s[4] }, P: { ff: s[7] } }); m.pid = { sump: new C.PID({ K: 60, Ti: 0.05, u0: s[4], lo: 50, hi: 900, dir: -1 }) }; m.sp = { sump: 1.7 }; for (let k = 0; k < 1800 * 60; k++) m.step(); return [m.r.pse, s[6], m.r.power, s[5], m.u.CFF, s[4]]; })
+};
+require('readline').createInterface({ input: process.stdin }).on('line', l => { const [f, q] = JSON.parse(l); let a; try { a = run[f](q); } catch (e) { a = { error: String(e.stack) }; } process.stdout.write(JSON.stringify(a) + '\n'); });

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Process control: tank levels and mill feed</title>
+<meta name="description" content="Tune real control loops. Hold the level in a row of flotation cells, or run a grinding mill with three loops while the ore changes.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="unit.css">
+<style>#cv{border-radius:14px 14px 0 0}#tr{border:1px solid var(--line);border-top:0;border-radius:0 0 14px 14px}</style>
+<link rel="stylesheet" href="site.css"><script src="site.js" defer></script></head>
+<body><!--menu--><a class="skip" href="#content">Skip to the content</a><div class="mc" role="banner"><a class="mc-home" href="index.html"><img src="badge.webp" width="44" height="50" alt=""><b>Mineral Conquest</b></a><nav aria-label="Main"><a href="index.html">Home</a><a href="sim.html">Simulator</a><a href="circuit.html">Optimiser</a><a href="machines.html">Machines</a><a href="elements.html">Mechanics</a><a href="leach.html">Gold leaching</a><a href="magnet.html">Magnets</a><a href="control.html" aria-current=page>Control</a><a href="lab.html">Problem lab</a><a href="daily.html">Daily problem</a><a href="sources.html">Sources</a><a href="https://king007sne.github.io/">Portfolio</a></nav></div><span id="content" tabindex="-1"></span><!--/menu--><main>
+<section class="band top"><h1>Control a tank level and a grinding mill</h1><p>A controller reads an instrument, compares it with a target and moves a valve or a pump. Set the tuning, upset the plant and see how well your loop copes.</p>
+<div class="row" role="group" aria-label="Choose a plant"><button data-tab="level">Flotation cell levels</button><button data-tab="mill">Grinding mill</button></div></section>
+<section class="band"><div class="work"><div class="side"><div id="pick"></div><div id="sl"></div><div id="more"></div></div>
+<div><canvas id="cv" role="img" aria-label="Live picture of the plant"></canvas><canvas id="tr" role="img" aria-label="Live trends"></canvas>
+<div class="row"><button id="run">Pause</button><button id="again">Start again</button><label>Speed <select id="sp"></select></label></div><h3 style="margin-top:10px">Upset the plant</h3><div class="row" id="dis"></div>
+<dl class="stats" id="st"></dl><div class="say"><b id="sayh"></b><ul id="tips"></ul></div></div></div></section>
+<section class="band tint"><h2 id="th"></h2><p id="tp"></p><div class="charts"><figure class="fig" id="g1"></figure><figure class="fig" id="g2"></figure></div><div id="tt"></div></section>
+<section class="band"><h2>How the figures were worked out</h2><ol class="steps" id="work"></ol></section>
+<section class="band tint"><h2>Compared with published results</h2><div id="cmp"></div></section>
+<section class="band"><div class="two"><div><h2>The words you need</h2><ul class="plain"><li><b>Set point.</b> The value you want, such as 4.1 m of pulp.</li><li><b>Proportional gain.</b> How far the valve moves for each unit of error. Too low is slow. Too high swings up and down.</li><li><b>Integral time.</b> How fast the controller removes the last bit of error. A shorter time pushes harder.</li><li><b>Dead time.</b> The wait before a change shows up. More dead time means you must tune more gently.</li><li><b>Feedforward.</b> Act on a measured upset before the level moves.</li><li><b>Wind-up.</b> The integral keeps growing while the valve is already fully open. These controllers stop adding when that happens.</li></ul></div>
+<div><h2>Try these</h2><ol class="plain"><li>On the cells, press Tune for me. Then double the gain, cut the feed by 20% and count the swings.</li><li>Set the first cell to manual, change the feed and hold the level yourself.</li><li>On the mill, switch off the load loop and send in harder ore. Watch the mill fill up while its power falls.</li></ol></div></div></section>
+<section class="band"><h2>What the model leaves out</h2><ul class="plain" id="lim"></ul><h2 style="margin-top:34px">Sources</h2><ul class="src" id="src"></ul></section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script><script src="math.js"></script><script src="unit.js"></script><script src="refs.js"></script><script src="control.js"></script><script src="controlpage.js"></script>
+<!--foot--><div class="mcf" role="contentinfo"><p><b>Mineral Conquest</b> is a project by <a href="https://king007sne.github.io/">Sinethemba Nxumalo</a>, BEng Chemical Engineering graduate. <a href="index.html#about">About and contact</a>. <a href="index.html#credits">Photo credits</a></p><p>For study and early screening. Use site data and site procedures for decisions on a real plant.</p><p>© 2026 Sinethemba Nxumalo. All rights reserved. Pyodide and the photos belong to their owners and keep their own licences.</p></div><!--/foot--></body></html>

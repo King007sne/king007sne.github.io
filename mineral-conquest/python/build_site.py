@@ -8,7 +8,7 @@ import re, shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-MENU = [("index.html", "Home"), ("sim.html", "Simulator"), ("circuit.html", "Optimiser"), ("machines.html", "Machines"), ("elements.html", "Mechanics"), ("lab.html", "Problem lab"), ("daily.html", "Daily problem")]
+MENU = [("index.html", "Home"), ("sim.html", "Simulator"), ("circuit.html", "Optimiser"), ("machines.html", "Machines"), ("elements.html", "Mechanics"), ("leach.html", "Gold leaching"), ("magnet.html", "Magnets"), ("control.html", "Control"), ("lab.html", "Problem lab"), ("daily.html", "Daily problem"), ("sources.html", "Sources")]
 
 
 def menu(page):

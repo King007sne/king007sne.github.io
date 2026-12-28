@@ -1,0 +1,206 @@
+{
+ "models": {
+  "Gold leaching": {
+   "cases": 200,
+   "gap": 3.158402293373239e-14
+  },
+  "Magnetite drums": {
+   "cases": 200,
+   "gap": 3.6986180414682606e-16
+  },
+  "High intensity": {
+   "cases": 200,
+   "gap": 7.819224572695796e-16
+  },
+  "Pull on a grain": {
+   "cases": 200,
+   "gap": 4.893292261000222e-16
+  },
+  "Control margins": {
+   "cases": 40,
+   "gap": 2.2387552339302914e-06
+  },
+  "Mill model": {
+   "cases": 20,
+   "gap": 4.038872872315353e-15
+  },
+  "Mill with three loops": {
+   "cases": 4,
+   "gap": 1.5801107339511302e-15
+  }
+ },
+ "published": [
+  {
+   "what": "Mintek CIP simulator, gold left in solution",
+   "src": "swk",
+   "mine": 0.005060924546567697,
+   "theirs": 0.005,
+   "unit": "mg/L"
+  },
+  {
+   "what": "Mintek CIP simulator, gold held on carbon",
+   "src": "swk",
+   "mine": 24.506579362552888,
+   "theirs": 24.9,
+   "unit": "kg"
+  },
+  {
+   "what": "SGS simulator, loaded carbon",
+   "src": "sgs",
+   "mine": 1137.4620885114525,
+   "theirs": 1142,
+   "unit": "g/t"
+  },
+  {
+   "what": "SGS simulator, gold held on carbon",
+   "src": "sgs",
+   "mine": 9.803925499314145,
+   "theirs": 10,
+   "unit": "kg"
+  },
+  {
+   "what": "SGS simulator, total recovery",
+   "src": "sgs",
+   "mine": 82.88582991703144,
+   "theirs": 83.3,
+   "unit": "%"
+  },
+  {
+   "what": "SGS simulator, gold left in solution",
+   "src": "sgs",
+   "mine": 0.013150430480358861,
+   "theirs": 0.01,
+   "unit": "mg/L"
+  },
+  {
+   "what": "Nicol and others, test 1, tank 1 solution",
+   "src": "nfc",
+   "mine": 0.58260111543039,
+   "theirs": 0.52,
+   "unit": "mg/L"
+  },
+  {
+   "what": "Nicol and others, test 1, tank 3 solution",
+   "src": "nfc",
+   "mine": 0.04800616868492791,
+   "theirs": 0.034,
+   "unit": "mg/L"
+  },
+  {
+   "what": "Nicol and others, test 2, tank 1 solution",
+   "src": "nfc",
+   "mine": 1.0935957199244837,
+   "theirs": 1,
+   "unit": "mg/L"
+  },
+  {
+   "what": "Nicol and others, test 2, tank 3 solution",
+   "src": "nfc",
+   "mine": 0.24725099776596288,
+   "theirs": 0.19,
+   "unit": "mg/L"
+  },
+  {
+   "what": "SIMC rule, gain margin, slow plant",
+   "src": "simc",
+   "mine": 2.9634022459512326,
+   "theirs": 2.96,
+   "unit": ""
+  },
+  {
+   "what": "SIMC rule, phase margin, slow plant",
+   "src": "simc",
+   "mine": 46.86428690933411,
+   "theirs": 46.9,
+   "unit": ""
+  },
+  {
+   "what": "SIMC rule, sensitivity peak, slow plant",
+   "src": "simc",
+   "mine": 1.7035211312491763,
+   "theirs": 1.7,
+   "unit": ""
+  },
+  {
+   "what": "SIMC rule, gain margin, fast plant",
+   "src": "simc",
+   "mine": 3.141592653589793,
+   "theirs": 3.14,
+   "unit": ""
+  },
+  {
+   "what": "SIMC rule, phase margin, fast plant",
+   "src": "simc",
+   "mine": 61.35211024345884,
+   "theirs": 61.4,
+   "unit": ""
+  },
+  {
+   "what": "SIMC rule, sensitivity peak, fast plant",
+   "src": "simc",
+   "mine": 1.590488445824448,
+   "theirs": 1.59,
+   "unit": ""
+  }
+ ],
+ "survey": [
+  [
+   0.5985002291618361,
+   0.6,
+   1144.360790104716,
+   1142,
+   223.6979551613487,
+   267
+  ],
+  [
+   0.5328851477213963,
+   0.55,
+   1086.4430964631047,
+   1120,
+   225.486360146968,
+   224
+  ],
+  [
+   0.6681509122827679,
+   0.67,
+   1183.296599414055,
+   1183,
+   370.1222177229371,
+   374
+  ],
+  [
+   0.6072694518554878,
+   0.68,
+   967.8807330357474,
+   1093,
+   202.48621088053002,
+   294
+  ],
+  [
+   0.587341111107889,
+   0.58,
+   1085.5930178352446,
+   1071,
+   221.73170783473304,
+   305
+  ]
+ ],
+ "cells": {
+  "ff": [
+   0.5818443633888601,
+   3.316850076490015,
+   4.243899487944189,
+   5.419908548369334,
+   6.648990347058999,
+   6.847706451142451
+  ],
+  "dec": [
+   0.47038910249879784,
+   0.03496005759896148,
+   0.0026475904662790484,
+   0.00020019486462352631,
+   1.5148361898642548e-05,
+   1.1474098946528954e-06
+  ]
+ }
+}
