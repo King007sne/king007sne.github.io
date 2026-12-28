@@ -1,53 +1,14 @@
 """Builds the website. Run from the project folder: python python/build_site.py
 
-1. Runs every lesson and saves its real output, chart and the answer to its question.
-2. Puts the same menu and footer on every page.
-3. Makes smaller photos (needs Pillow, skipped if they exist).
-4. Copies the finished site into "site/mineral-conquest", its place in the portfolio website.
+1. Puts the same menu and footer on every page.
+2. Makes smaller photos (needs Pillow, skipped if they exist).
+3. Copies the finished site into "site/mineral-conquest", its place in the portfolio website.
 """
-import contextlib, io, json, re, shutil, sys
+import re, shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-LESSONS = ROOT / "python" / "lessons"
-sys.path.insert(0, str(LESSONS))
-NUMBER = re.compile(r"(?<![\w.])-?\d[\d,]*\.?\d*")
-
-
-def run(code):
-    """Runs one program and returns what it printed and its chart."""
-    sys.modules.pop("show", None)
-    out = io.StringIO()
-    with contextlib.redirect_stdout(out):
-        exec(compile(code, "lesson", "exec"), {"__name__": "__main__"})
-    chart = sys.modules["show"].CHART if "show" in sys.modules else None
-    for line in chart["lines"]:
-        line["x"], line["y"] = [float(f"{v:.5g}") for v in line["x"]], [float(f"{v:.5g}") for v in line["y"]]
-    return out.getvalue().rstrip(), chart
-
-
-def answer(text, lesson):
-    row = next(r for r in text.splitlines() if r.startswith(lesson["line"]))
-    return NUMBER.findall(row[len(lesson["line"]):] if not lesson["line"].strip().isdigit() else row)[lesson["pick"]]
-
-
-def lessons():
-    from lessons import LESSONS as all_lessons
-    out = []
-    for lesson in all_lessons:
-        code = (LESSONS / f"{lesson['id']}.py").read_text(encoding="utf-8").rstrip()
-        old, new = lesson["change"]
-        assert code.count(old) == 1, (lesson["id"], "the change must match one place")
-        text, chart = run(code)
-        before, after = answer(text, lesson), answer(run(code.replace(old, new))[0], lesson)
-        assert before != after, (lesson["id"], "the change must change the answer")
-        out.append({k: lesson[k] for k in ("id", "title", "text", "tex", "why", "ask", "unit")} | dict(code=code, out=text, chart=chart, was=before, answer=after, change=[old, new]))
-        print(f"{lesson['id']:12s} {before:>8s} -> {after:>8s} {lesson['unit']}")
-    (ROOT / "lessons.js").write_text("// Made by python/build_site.py. Edit the files in python/lessons instead\nconst LESSONS = " + json.dumps(out, ensure_ascii=False, indent=0) + ";\n", encoding="utf-8")
-
-
-MENU = [("index.html", "Home"), ("sim.html", "Simulator"), ("circuit.html", "Optimiser"), ("learn.html", "Python"),
-        ("machines.html", "Machines"), ("elements.html", "Mechanics"), ("lab.html", "Problem lab"), ("daily.html", "Daily problem"), ("case.html", "Case study")]
+MENU = [("index.html", "Home"), ("sim.html", "Simulator"), ("circuit.html", "Optimiser"), ("machines.html", "Machines"), ("elements.html", "Mechanics"), ("lab.html", "Problem lab"), ("daily.html", "Daily problem")]
 
 
 def menu(page):
@@ -107,4 +68,4 @@ def folder():
 
 
 if __name__ == "__main__":
-    lessons(); photos(); pages(); folder()
+    photos(); pages(); folder()

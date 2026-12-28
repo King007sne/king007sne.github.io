@@ -4,18 +4,16 @@
 
 [![The Mineral Conquest simulator, showing a full copper plant](shot-board.webp)](https://king007sne.github.io/mineral-conquest/)
 
-A free website for learning mineral processing. Draw a plant, change the feed, and learn the engineering behind the numbers with Python.
+A free website for learning mineral processing. Draw a plant, change the feed, see the engineering behind the numbers, and turn your circuit into a P&ID.
 
 This is a project by Sinethemba Nxumalo, BEng Chemical Engineering graduate. It is here to help upcoming chemical engineering students, and I am still improving it.
 
 ## What is in it
 
-- **Simulator** (`sim.html`): draw a circuit from crushing to tailings for eight minerals, then turn it into a flow diagram and a P&ID and save them as a PDF. Computers only.
-- **Python lessons** (`learn.html`): ten short programs on grinding, cyclones, flotation, recycles and settling.
+- **Simulator** (`sim.html`): draw a circuit from crushing to tailings for eight minerals, then turn it into a drawing set and save it as a PDF. The set has a flow diagram, P&IDs, equipment, line, instrument and interlock lists, typical details and symbols. Computers only.
 - **Machines in 3D** (`machines.html`): 44 machines to explode, section and run, with part-by-part mechanics and fault finding. `cad.js` is the 3D engine and `machines-*.js` hold the models.
 - **Mechanics** (`elements.html`): 14 lessons on bearings, gears, seals, shafts, couplings, belts, oil systems and hydraulics, each with a 3D model, calculators and links to the machines that use the part. The models are in `elements-*.js`.
 - **Optimiser, problem lab and daily problem**: smaller tools for practice.
-- **Case study** (`case.html`): how the simulator was made and tested, where it is wrong, and what AI did.
 
 ## Run it on your computer
 
@@ -27,14 +25,27 @@ Then open http://localhost:8000.
 
 ## The Python files
 
-- `python/flotation.py`, `balance.py`, `sensitivity.py` and `lab_fit.py` also run inside the web page.
+Python checks the simulator. It runs in the background of the web page, a few seconds after a circuit stops changing, and the Checks page shows the details.
+
+- `python/flotation.py`, `balance.py`, `machines.py` and `pipes.py` work out the circuit again. `sensitivity.py` and `lab_fit.py` serve the tools on the Checks page.
 - `python/fit_minerals.py` fits seven minerals to published plant results. It needs NumPy, SciPy and Node.js.
-- `python/check_simulator.py` compares Python with the simulator on hundreds of plants.
-- `python/test_lessons.py` and `python/test_tools.py` are the tests.
+- `python/check_simulator.py` compares Python with the simulator on hundreds of plants. The last run: 727 plants, 6,146 machines of 37 types, 2,533 flotation banks and 920 pipes, with no failure.
+- `python/mechanics.py` repeats the 20 calculators of the mechanics lessons, and `check_mechanics.py` compares them on 6,000 cases.
+- `python/test_tools.py` tests the curve fitter.
+
+## P&ID sources
+
+The drawings follow the ideas of these standards and guides. The paid standards were not read in full, so this is not a claim of compliance.
+
+- ISA-5.1 for tags, bubbles and loops: [overview](https://blog.ansi.org/ansi-isa-5-1-2024-instrumentation-symbols/)
+- [ISO 10628-2](https://www.iso.org/standard/51841.html) for equipment symbols, and [PIP PIC001](https://standards.globalspec.com/std/14616018/pic001) for the layout of a sheet
+- [Slurry piping practice](https://whatispiping.com/slurry-piping/) and the [settling speed equations of Wasp and Durand](https://eng.libretexts.org/Bookshelves/Civil_Engineering/Slurry_Transport_%28Miedema%29/06%3A_Slurry_Transport_a_Historical_Overview/6.27%3A_The_Limit_Deposit_Velocity_%28LDV%29) for pipe sizes
+- [911 Metallurgist](https://www.911metallurgist.com/blog/ball-mill-trunnion-bearing-lube-system/) and [Metso](https://www.metso.com/insights/blog/aggregates/five-steps-to-optimum-performance-of-your-crushers-lubrication-system/) for lubrication trips
+- [Cooks](https://papers.acg.uwa.edu.au/d/1263_13_Cooks/13_Cooks.pdf) for thickener control, [Emerson](https://www.emerson.com/en/measurement-instrumentation/industries/mining-and-metals/hydrocyclone) for cyclone instruments, and [AS/NZS 4024.3610](https://store.standards.org.au/product/as-nzs-4024-3610-2015) for conveyor safety
 
 ## Limits
 
-This is a teaching and early screening model. Do not use it for plant design. The case study lists how far it misses.
+This is a teaching and early screening model. Do not use it for plant design. The home page lists how far it misses.
 
 ## Credits
 
