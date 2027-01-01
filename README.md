@@ -16,4 +16,8 @@ Projects on it now:
 3. In the main `index.html`, copy one `<li>` line in `<ul class="list">` and change its link, photo, title and text. Remove `class="on"` from the copy.
 4. Commit and push. GitHub updates the site within a few minutes.
 
+## Change the CV
+
+Replace `cv/Sinethemba-Nxumalo-CV.pdf` with a new file of the same name. This site is public, so leave out phone numbers, home address and referees.
+
 © 2026 Sinethemba Nxumalo. All rights reserved. The photos belong to their authors and keep their own licences, listed at the foot of the website. The website's code was written with Claude, an AI model by Anthropic.
