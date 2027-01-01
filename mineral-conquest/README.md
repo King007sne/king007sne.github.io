@@ -1,8 +1,8 @@
 # Mineral Conquest
 
-## [Open the website](https://sknxumalo.github.io/king007sne.github.io/mineral-conquest/)
+## [Open the website](https://sknxumalo.github.io/mineral-conquest/)
 
-[![The Mineral Conquest simulator, showing a full copper plant](shot-board.webp)](https://sknxumalo.github.io/king007sne.github.io/mineral-conquest/)
+[![The Mineral Conquest simulator, showing a full copper plant](shot-board.webp)](https://sknxumalo.github.io/mineral-conquest/)
 
 A free website for learning mineral processing. Draw a plant, change the feed, see the engineering behind the numbers, and turn your circuit into a P&ID.
 
