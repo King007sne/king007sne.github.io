@@ -14,10 +14,14 @@
     // Home: the project under the pointer or keyboard focus fills the screen
     const rows = [...document.querySelectorAll('.list a')];
     rows.forEach(r => { for (const ev of ['pointerenter', 'focus']) r.addEventListener(ev, () => rows.forEach(x => x.classList.toggle('on', x === r))); });
+    const prf = document.querySelector('.prf');
+    if (prf) { prf.classList.add('js'); prf.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+      prf.querySelectorAll('button').forEach(x => { const on = x === b; x.setAttribute('aria-expanded', on); x.parentNode.classList.toggle('on', on); document.getElementById(x.getAttribute('aria-controls')).classList.toggle('on', on); });
+      if (innerWidth < 861 && b.getBoundingClientRect().top < 0) b.scrollIntoView(); }); }
     wall(); curve(); pump(); trips(); watch();
     if (still || !('IntersectionObserver' in window)) return;
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
-    document.querySelectorAll('.sec h2,.rows>div,.nums>div,.st li,.flow,.pics figure').forEach(el => { if (el.getBoundingClientRect().top > innerHeight) { el.classList.add('rv'); io.observe(el); } });
+    document.querySelectorAll('.sec h2,.bars,.rows>div,.nums>div,.st li,.flow,.pics figure').forEach(el => { if (el.getBoundingClientRect().top > innerHeight) { el.classList.add('rv'); io.observe(el); } });
   });
 
   // Reactor wall: e = P D / (2 J f - P), then the corrosion allowance
