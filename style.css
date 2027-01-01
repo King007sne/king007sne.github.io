@@ -23,6 +23,11 @@ p{margin:0 0 18px;max-width:62ch}p:last-child{margin-bottom:0}.lead{text-wrap:pr
 .list img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.05);transition:opacity .9s,transform 6s var(--ease)}.list a.on img{opacity:1;transform:none}
 .list a.on{color:#fff;padding-left:22px}.list a.on .t{font-weight:350}.list a.on .ar{transform:translateX(6px)}
 
+/* My own drawing keeps its shape, so it sits in the corner and fades into the page */
+@media(min-width:861px){.list img.own{inset:0 0 auto auto;width:min(64%,1180px);height:auto;transform-origin:100% 0;z-index:-1;-webkit-mask:linear-gradient(90deg,transparent 46%,#000 74%),linear-gradient(#000 62%,transparent);mask:linear-gradient(90deg,transparent 46%,#000 74%),linear-gradient(#000 62%,transparent);-webkit-mask-composite:source-in;mask-composite:intersect}.list a.on img.own{opacity:.8}}
+.shot{display:block;margin-top:clamp(34px,4vw,64px)!important;outline-offset:6px}.shot img{width:100%;height:auto;border-radius:6px}
+.duo{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(26px,5vw,90px);align-items:center;margin-top:clamp(44px,6vw,92px)!important}.duo img{width:100%;height:auto;border:1px solid var(--line)}.duo h3+p{margin-bottom:26px}.duo .lk{flex-wrap:wrap;margin:0 0 6px;gap:6px 30px}
+
 .two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(26px,6vw,116px);align-items:start}.two>h2{position:sticky;top:44px}
 dl{margin:0}.rows{margin-top:clamp(34px,4vw,64px)!important}.rows>div{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:6px clamp(26px,6vw,116px);padding-block:24px;border-top:1px solid var(--line)}.rows dt{font-size:20px;font-weight:500;line-height:1.35}.rows dt span{display:block;color:var(--soft);font-size:16px;font-weight:400;margin-top:3px}.rows dd{margin:0;max-width:62ch}
 .mail{font-weight:250;letter-spacing:-.02em;font-size:clamp(20px,4.1vw,62px);line-height:1.2;overflow-wrap:anywhere;display:inline-block;margin-top:26px}.lk{display:flex;gap:34px;margin-top:22px}.lk a{padding:10px 0;font-size:19px}
@@ -44,6 +49,11 @@ figure{margin:0}figcaption,.cap{color:var(--soft);font-size:16px;line-height:1.5
 .rx{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(36px,6vw,110px);align-items:center}.rx svg{width:100%;max-height:760px}
 label{display:block;margin-top:24px}label span{display:flex;justify-content:space-between;gap:16px}output{font-weight:500;font-variant-numeric:tabular-nums}input[type=range]{width:100%;height:44px;margin:0;cursor:pointer;-webkit-appearance:none;appearance:none;background:linear-gradient(var(--pale),var(--pale)) center/100% 1px no-repeat}
 input::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff}input::-moz-range-thumb{width:24px;height:24px;border:0;border-radius:50%;background:#fff}.res{border-top:1px solid var(--line);margin-top:18px;padding-top:20px}.res b{font-weight:250;font-size:clamp(46px,5vw,76px);letter-spacing:-.03em;line-height:1.1;display:block;font-variant-numeric:tabular-nums}
+.try{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(30px,5vw,90px);align-items:start;margin-top:clamp(36px,4vw,60px)!important;padding-top:30px;border-top:1px solid var(--line)}.try h3{margin:0}
+.try:not(.pump) input[type=range]{background:linear-gradient(var(--soft),var(--soft)) center/100% 1px no-repeat}.try:not(.pump) input::-webkit-slider-thumb{background:var(--blue)}.try:not(.pump) input::-moz-range-thumb{background:var(--blue)}
+.sns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}select,button{font:inherit;font-size:16px;color:inherit;background:transparent;border:1px solid var(--soft);border-radius:4px;min-height:46px;padding:8px 12px}select{width:100%;margin-top:6px}select option{color:var(--ink);background:#fff}button{cursor:pointer;padding-inline:20px}button:hover{border-color:currentColor;text-decoration:underline;text-underline-offset:5px}.bt{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.mk{fill:var(--blue)}.stt{font-size:clamp(26px,2.7vw,40px);font-weight:300;line-height:1.15;letter-spacing:-.02em;padding-left:20px;border-left:5px solid #3d7d5a;min-height:1.15em}.try[data-l="1"] .stt{border-color:#b9770e}.try[data-l="2"] .stt{border-color:var(--blue)}.try[data-l="3"] .stt{border-color:#b3261e}#trip .out{min-height:300px}.out ol{margin:0;padding-left:22px}.out li{padding:4px 0}
+.pn{display:grid;grid-template-columns:repeat(4,auto);gap:12px 24px;margin:18px 0 16px}.pn dt{color:var(--soft);font-size:16px}.pn dd{margin:0;font-size:22px;font-weight:500;font-variant-numeric:tabular-nums}#pw{min-height:3.3em}
 .nx{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(26px,5vw,90px);align-items:end;text-decoration:none}.nx .im{overflow:hidden}.nx img{width:100%;aspect-ratio:16/9;object-fit:cover;transition:transform 1.2s var(--ease)}.nx h2{margin:6px 0 16px}.go{font-weight:500;display:inline-flex;gap:12px;align-items:center}
 @media(hover:hover){.nx:hover img{transform:scale(1.03)}.nx:hover .ar{transform:translateX(8px)}}
 
@@ -53,7 +63,8 @@ input::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;borde
 @keyframes dn{0%{transform:scaleY(1)}45%{transform:scaleY(var(--h))}58%{transform:scaleY(var(--h))}100%{transform:scaleY(0)}}@keyframes up{to{transform:scaleY(1)}}
 .rv{opacity:0;transform:translateY(24px)}.rv.on{opacity:1;transform:none;transition:opacity .9s,transform .9s var(--ease)}
 
-@media(max-width:860px){body{font-size:17px}.two,.rows>div,.nx,.st,.rx{grid-template-columns:minmax(0,1fr)}.two>h2{position:static}.top a{font-size:16px}
+@media(max-width:860px){.sns{grid-template-columns:minmax(0,1fr);gap:0}.pn{grid-template-columns:1fr 1fr}#pc text{font-size:22px}#pc .s{font-size:20px}body{font-size:17px}.two,.rows>div,.nx,.st,.rx,.duo,.try{grid-template-columns:minmax(0,1fr)}.two>h2{position:static}.top a{font-size:16px}
 .pics{grid-template-columns:minmax(0,1fr)}.stage{min-height:0;padding-top:100px}.stage::before{display:none}.list li:first-child{padding-top:40px}.list li+li{margin-top:38px}
 .list a,.list a.on{grid-template-columns:minmax(0,1fr) 30px;padding:0;border:0;color:#fff}.list img{position:static;grid-column:1/-1;height:auto;aspect-ratio:3/2;opacity:1;transform:none;margin-bottom:14px}.list .d{grid-column:1/-1;color:#c3cacc}.list .ar,.list a.on .ar{grid-area:2/2;transform:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::after{transition:none!important;animation:none!important}.rv{opacity:1;transform:none}#ct{display:none}}
+.try+.cap{margin-top:30px}
