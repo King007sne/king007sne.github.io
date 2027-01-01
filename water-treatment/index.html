@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tracing a water-treatment fault | Sinethemba Nxumalo</title>
-<meta name="description" content="How the cause of a 58% fall in a water-treatment parameter was traced at a power station, and what changed afterwards.">
+<meta name="description" content="The steps used to trace a 58% fall in a water-treatment reading at a power station, what changed afterwards, and a live example of catching such a fall early.">
 <meta property="og:title" content="Tracing a water-treatment fault | Sinethemba Nxumalo">
-<meta property="og:description" content="How the cause of a 58% fall in a water-treatment parameter was traced at a power station, and what changed afterwards.">
+<meta property="og:description" content="The steps used to trace a 58% fall in a water-treatment reading at a power station, what changed afterwards, and a live example of catching such a fall early.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://sknxumalo.github.io/water-treatment/">
 <meta property="og:image" content="https://sknxumalo.github.io/img/water-1800.webp">
@@ -47,17 +47,33 @@
 <section class="w sec">
 <h2>How I traced it</h2>
 <ol class="st">
-<li><h3>Trend analysis</h3><p>Followed the readings over the five days to see how the fall developed.</p></li>
-<li><h3>Laboratory checks</h3><p>Used laboratory tests to check what the plant readings were showing.</p></li>
-<li><h3>Site inspection</h3><p>Went to the equipment itself to look for the cause.</p></li>
+<li><h3>Trend analysis</h3><p>I followed the readings over the five days to see how the fall developed.</p><p class="sub">A slow slide and a sudden drop point to different kinds of fault.</p></li>
+<li><h3>Laboratory checks</h3><p>I used laboratory tests to check what the plant readings were showing.</p><p class="sub">If the laboratory agrees with the plant meter, the water has really changed. If it does not, check the meter first.</p></li>
+<li><h3>Site inspection</h3><p>I went to the equipment itself to look for the cause.</p><p class="sub">Readings show that something is wrong. The equipment shows what.</p></li>
 </ol>
 </section>
 
 <section class="w sec up"><div class="two">
 <h2>What changed</h2>
 <div><p class="lead">I presented the findings to plant management and recommended new control targets. They improved dosing accuracy and reduced chemical wastage.</p>
-<p>I have left the station’s own readings and operating details off this public page.</p></div>
+<p>The cause, the name of the reading and the station’s own numbers are not on this page. They are for the station to share.</p></div>
 </div></section>
+
+<section class="dark w sec">
+<h2>How early could a fall be caught?</h2>
+<p class="lead" style="margin-top:22px;max-width:60ch">A fixed limit waits until a reading is already low. A trend check adds up small changes, so it can act sooner.</p>
+<div class="try pump" id="watch"><div class="ctl"><h3>Try it with made-up readings</h3>
+<label class="sn">How it falls<select id="ws"><option value="drift">A steady slide over five days</option><option value="step">A sudden drop on day 3</option></select></label>
+<label><span>Size of the fall <output id="wfo">50%</output></span><input type="range" id="wf" min="5" max="80" value="50" step="5"></label>
+<label><span>Scatter of the readings <output id="wno">± 5</output></span><input type="range" id="wn2" min="1" max="12" value="5" step="1"></label>
+<label><span>Fixed alarm limit <output id="wlo">75</output></span><input type="range" id="wl" min="40" max="95" value="75" step="1"></label>
+<div class="bt"><button type="button" id="wr">New readings</button></div></div>
+<div class="out"><svg id="wc" viewBox="0 0 640 400" role="img" aria-label="Made-up readings over eight days, with the fixed limit, the smoothed trend and the moment each one raises an alarm."></svg>
+<ul class="ky"><li><i style="--k:#a5adb1" class="dot"></i>Reading</li><li><i style="--k:var(--pale)"></i>Smoothed trend</li><li><i style="--k:#e9a15b"></i>Fixed limit</li></ul>
+<dl class="pn two2" aria-live="polite"><div><dt>Fixed limit acts after</dt><dd id="wa"></dd></div><div><dt>Trend check acts after</dt><dd id="wb"></dd></div></dl><p id="wt"></p></div></div>
+<p class="eq" style="margin-top:36px"><i>z</i><sub>t</sub> = <i>λ x</i><sub>t</sub> + (1 − <i>λ</i>) <i>z</i><sub>t−1</sub> &nbsp; <span style="display:inline-block">alarm when <i>z</i><sub>t</sub> &lt; <i>μ</i> − 3<i>σ</i> <span class="rt"><span class="fr"><span><i>λ</i></span><span>2 − <i>λ</i></span></span></span></span></p>
+<p class="cap"><i>x</i> is the reading, <i>μ</i> its normal value (100 here), <i>σ</i> the scatter, and <i>λ</i> = 0.2 sets how fast old readings are forgotten. This is the standard <a href="https://www.itl.nist.gov/div898/handbook/pmc/section3/pmc324.htm" target="_blank" rel="noopener">EWMA control chart</a>. Every reading here is invented, one every two hours, and the average leaves out tries with a false alarm. None comes from the station, and the chart is a general example, not a record of my investigation.</p>
+</section>
 <section class="dark w sec">
 <a class="nx" href="../mineral-conquest/"><div class="im"><img src="../img/froth-900.webp" srcset="../img/froth-900.webp 900w, ../img/froth-1800.webp 1800w" sizes="(max-width:860px) 92vw, 58vw" alt="" loading="lazy"></div><div><span class="sub">Next project</span><h2>Mineral Conquest</h2><p>A mineral processing plant you can build and run in your browser, for eleven ores.</p><span class="go">Open the simulator <svg class="ar" viewBox="0 0 30 12" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M0 6h29M24 1l5 5-5 5"/></svg></span></div></a>
 </section>

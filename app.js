@@ -14,7 +14,7 @@
     // Home: the project under the pointer or keyboard focus fills the screen
     const rows = [...document.querySelectorAll('.list a')];
     rows.forEach(r => { for (const ev of ['pointerenter', 'focus']) r.addEventListener(ev, () => rows.forEach(x => x.classList.toggle('on', x === r))); });
-    wall(); curve(); pump(); trips();
+    wall(); curve(); pump(); trips(); watch();
     if (still || !('IntersectionObserver' in window)) return;
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
     document.querySelectorAll('.sec h2,.rows>div,.nums>div,.st li,.flow,.pics figure').forEach(el => { if (el.getBoundingClientRect().top > innerHeight) { el.classList.add('rv'); io.observe(el); } });
@@ -79,6 +79,34 @@
     $('tf').onclick = () => { if (run) return stop(); if (+T.value > 300 || tripped) T.value = 265; P.value = 80; $('tf').textContent = 'Stop'; show(); if (tripped) return stop(); run = setInterval(() => { T.value = +T.value + 1; show(); if (tripped || +T.value >= 360) stop(); }, 70); };
     $('tr').onclick = () => { stop(); T.value = 265; P.value = 80; S.forEach(s => { s.value = 'ok'; }); show(); };
     for (const e of [T, P, ...S]) e.oninput = () => { stop(); show(); }; show();
+  }
+  // Made-up readings: a fixed limit against an EWMA trend check. Steady for three days, then the fault
+  function watch() {
+    const $ = id => document.getElementById(id); if (!$('watch')) return; let seed = 19;
+    const N = 96, F = 36, LAM = 0.2, X = i => 50 + i * 574 / (N - 1), Y = v => 14 + (125 - v) * 2.8;
+    const rng = s => () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    const sim = (s, fall, sd, lim, step) => {
+      const u = rng(s * 7919), x = [], z = [100]; let a = -1, b = -1;
+      for (let i = 0; i < N; i++) {
+        const k = i < F ? 0 : step ? 1 : (i - F) / (N - 1 - F), v = Math.max(0, 100 - fall * k + sd * Math.sqrt(-2 * Math.log(1 - u())) * Math.cos(2 * Math.PI * u()));
+        x.push(v); z.push(LAM * v + (1 - LAM) * z[i]); if (a < 0 && v < lim) a = i; if (b < 0 && z[i + 1] < 100 - 3 * sd * Math.sqrt(LAM / (2 - LAM))) b = i;
+      }
+      return { x, z: z.slice(1), a, b };
+    };
+    const when = i => i < 0 ? 'Never' : i < F ? 'False alarm' : (i - F) * 2 < 1 ? 'At once' : (i - F) * 2 + ' h';
+    const go = () => {
+      const fall = +$('wf').value, sd = +$('wn2').value, lim = +$('wl').value, step = $('ws').value === 'step', r = sim(seed, fall, sd, lim, step);
+      $('wfo').textContent = fall + '%'; $('wno').textContent = '± ' + sd; $('wlo').textContent = lim; $('wa').textContent = when(r.a); $('wb').textContent = when(r.b);
+      let A = 0, B = 0, n = 0, fa = 0, fb = 0, miss = 0; const M = 400;
+      for (let k = 1; k <= M; k++) { const q = sim(1000 + k, fall, sd, lim, step); if (q.a >= 0 && q.a < F) fa++; if (q.b >= 0 && q.b < F) fb++; if (q.a < 0) miss++; if (q.a >= F && q.b >= F) { A += q.a; B += q.b; n++; } }
+      const d = n ? Math.round((A - B) / n * 2) : 0, pc = v => Math.round(100 * v / M);
+      $('wt').textContent = `In ${M} tries with these settings, ` + (pc(miss) >= 50 ? `the fixed limit missed the fall ${pc(miss)}% of the time.` : n < 40 ? `the fixed limit gave a false alarm ${pc(fa)}% of the time, so it is set too close to normal.` : Math.abs(d) < 2 ? 'both act at about the same time.' : d > 0 ? `the trend check acted ${d} hours sooner on average.` : `the fixed limit acted ${-d} hours sooner on average.`) + (n >= 40 || pc(miss) >= 50 ? ` False alarms before the fault: fixed limit ${pc(fa)}%, trend check ${pc(fb)}%.` : '');
+      const mark = (i, v, c) => i < 0 ? '' : `<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="8" fill="none" stroke="${c}" stroke-width="2.5"/>`;
+      $('wc').innerHTML = [0, 25, 50, 75, 100, 125].map(v => `<path class="gr" d="M50 ${Y(v)}H624"/><text class="s" x="40" y="${Y(v) + 5}" text-anchor="end">${v}</text>`).join('') + [0, 2, 4, 6, 8].map(t => `<text class="s" x="${X(t * 12 * (N - 1) / N)}" y="388" text-anchor="${t === 8 ? 'end' : 'middle'}">${t ? 'Day ' + t : '0'}</text>`).join('')
+        + `<path class="gr" stroke-dasharray="4 5" d="M${X(F)} ${Y(125)}V${Y(0)}"/><text class="s" x="${X(F) + 8}" y="${Y(112)}">fault starts</text><path d="M50 ${Y(lim)}H624" stroke="#e9a15b" stroke-width="2"/>`
+        + r.x.map((v, i) => `<circle cx="${X(i).toFixed(1)}" cy="${Y(Math.min(125, v)).toFixed(1)}" r="2.6" fill="#a5adb1"/>`).join('') + `<path d="M${r.z.map((v, i) => X(i).toFixed(1) + ' ' + Y(v).toFixed(1)).join('L')}" fill="none" stroke="var(--pale)" stroke-width="2.5"/>` + mark(r.a, r.x[r.a], '#e9a15b') + mark(r.b, r.z[r.b], '#fff');
+    };
+    for (const k of ['ws', 'wf', 'wn2', 'wl']) $(k).oninput = go; $('wr').onclick = () => { seed++; go(); }; go();
   }
   // Bone heating curve: read the mass at any temperature
   function curve() {
