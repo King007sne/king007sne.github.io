@@ -1,13 +1,13 @@
 # Sinethemba Nxumalo, chemical engineering portfolio
 
-## [Open the website](https://king007sne.github.io/)
+## [Open the website](https://sknxumalo.github.io/king007sne.github.io/)
 
 Projects on it now:
 
-- [Mineral Conquest](https://king007sne.github.io/mineral-conquest/), a mineral processing plant simulator
-- [Gas and methanol plant design](https://king007sne.github.io/lng-plant/), my final-year design project
-- [Bone waste catalyst for biodiesel](https://king007sne.github.io/bone-catalyst/), my final-year research
-- [Water-treatment investigation](https://king007sne.github.io/water-treatment/), from six months at a power station
+- [Mineral Conquest](https://sknxumalo.github.io/king007sne.github.io/mineral-conquest/), a mineral processing plant simulator
+- [Gas and methanol plant design](https://sknxumalo.github.io/king007sne.github.io/lng-plant/), my final-year design project
+- [Bone waste catalyst for biodiesel](https://sknxumalo.github.io/king007sne.github.io/bone-catalyst/), my final-year research
+- [Water-treatment investigation](https://sknxumalo.github.io/king007sne.github.io/water-treatment/), from six months at a power station
 
 ## Add a project
 

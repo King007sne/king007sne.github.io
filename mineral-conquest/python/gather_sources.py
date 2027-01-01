@@ -12,7 +12,7 @@ GROUPS = [
 STR = r"""(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")"""
 PAIR = re.compile(r"\[\s*" + STR + r"\s*,\s*(?:" + STR + r"\s*,\s*)?'(https?://[^']+)'")
 LINK = re.compile(r'<a href="(https?://[^"$]+)"[^>]*>(.*?)</a>')
-SKIP = re.compile(r"commons\.wikimedia|king007sne|linkedin|creativecommons|github\.com")
+SKIP = re.compile(r"commons\.wikimedia|king007sne|sknxumalo|linkedin|creativecommons|github\.com")
 seen, out = set(), []
 for name, files in GROUPS:
     rows = []
