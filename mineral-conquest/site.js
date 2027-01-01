@@ -1,5 +1,8 @@
 /* Fetches the next page when the pointer or the keyboard reaches its link, so it opens at once */
 (() => {
+  // Light or dark colours, kept for the next visit
+  const html = document.documentElement, dark = () => html.dataset.theme ? html.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches; try { const t = localStorage.getItem('mc-theme'); if (t === 'light' || t === 'dark') html.dataset.theme = t; } catch {}
+  for (const b of document.querySelectorAll('.thm')) { const say = () => b.textContent = dark() ? 'Light' : 'Dark'; say(); b.addEventListener('click', () => { html.dataset.theme = dark() ? 'light' : 'dark'; try { localStorage.setItem('mc-theme', html.dataset.theme); } catch {} say(); }); }
   const seen = new Set();
   const warm = e => {
     const a = e.target.closest?.('a[href]'); if (!a) return;

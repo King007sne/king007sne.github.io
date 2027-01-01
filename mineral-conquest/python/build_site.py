@@ -26,7 +26,7 @@ def menu(page):
         else:
             links += f'<a href="{f}"{" aria-current=page" if f == page else ""}>{n}</a>'
     links += '<a href="../">Portfolio</a>'
-    return f'<!--menu--><a class="skip" href="#content">Skip to the content</a><div class="mc" role="banner"><a class="mc-home" href="index.html"><img src="badge.webp" width="44" height="50" alt=""><b>Mineral Conquest</b></a><nav aria-label="Main">{links}</nav></div>{box}<span id="content" tabindex="-1"></span><!--/menu-->'
+    return f'<!--menu--><a class="skip" href="#content">Skip to the content</a><div class="mc" role="banner"><a class="mc-home" href="index.html"><img src="badge.webp" width="44" height="50" alt=""><b>Mineral Conquest</b></a><nav aria-label="Main">{links}</nav><button type="button" class="thm" aria-label="Light or dark colours"></button></div>{box}<span id="content" tabindex="-1"></span><!--/menu-->'
 
 
 FOOT = '<!--foot--><div class="mcf" role="contentinfo"><p><b>Mineral Conquest</b> is a project by <a href="../">Sinethemba Nxumalo</a>, BEng Chemical Engineering graduate. <a href="index.html#about">About and contact</a>. <a href="index.html#credits">Photo credits</a></p><p>For study and early screening. Use site data and site procedures for decisions on a real plant.</p><p>© 2026 Sinethemba Nxumalo. All rights reserved. Pyodide and the photos belong to their owners and keep their own licences.</p></div><!--/foot-->'
@@ -68,7 +68,7 @@ def folder():
         for p in site.iterdir():          # keep the Git history
             if p.name != ".git":
                 shutil.rmtree(p) if p.is_dir() else p.unlink()
-    keep = [p for e in ("*.html", "*.js", "*.css", "*.webp") for p in ROOT.glob(e)] + list((ROOT / "img").glob("*.webp")) + list((ROOT / "pyodide").iterdir())
+    keep = [p for e in ("*.html", "*.js", "*.css", "*.webp") for p in ROOT.glob(e) if p.name != "cv-public.html"] + list((ROOT / "img").glob("*.webp")) + list((ROOT / "r3d").glob("*.webp")) + list((ROOT / "blender").glob("*.py")) + list((ROOT / "pyodide").iterdir())
     keep += [p for p in (ROOT / "python").rglob("*") if p.suffix in (".py", ".js", ".txt", ".json") and "__pycache__" not in p.parts] + [ROOT / "README.md", ROOT / "LICENSE"]
     for p in keep:
         to = site / p.relative_to(ROOT)
