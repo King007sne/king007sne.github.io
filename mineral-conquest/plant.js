@@ -284,7 +284,7 @@ const Plant = (() => {
   /* Sets the ore numbers for one feed. HD scales the locked metal and HS the slow share: a poorer ore holds more of its metal in grains that hardly float.
      In precious metal ores the sulphide itself carries more metal when the head grade is higher (power gm_). site: numbers matched to one published plant. */
   // Plants the ore can be matched to, with their usual head grade
-  const HEADS = {gold:{Fosterville:4.87},silver:{"San Jose":226,Ying:269},platinum:{"Waterval UG2":3.16,"Waterval Retrofit":4.33,"Lac des Iles":3.11,Zimplats:3.37,Impala:3.97,Marula:4.73,Mimosa:3.85,"Two Rivers":3.55},nickel:{Nova:1.67,Forrestania:2.52,Savannah:1.08},zinc:{Rosebery:6.49,"Dugald River":10.3,Garpenberg:3.4,Tara:5.1,"Lucky Friday":4.01,Ying:1.68,"Neves-Corvo":7.88,"Cerro Lindo":1.57,"El Porvenir":2.82,Atacocha:0.89},lead:{Rosebery:[2.79,6.5],"Dugald River":[1.83,10.3],Garpenberg:[1.46,3.4],Tara:[1.1,5.1],"Lucky Friday":[7.6,4],Ying:[2.72,0],"Cerro Lindo":[0.31,1.57],"El Porvenir":[1.05,2.82],Atacocha:[0.93,0.88]},coal:{"Pennsylvania washery":29.1,"Moss No. 3, Virginia":31.2,"Wemco plant, Virginia Tech":30.4,"Poorly floating coal, Virginia Tech":42.9,"Jharia washery, India":25.9}}, sites = ore => HEADS[ore] || {};
+  const HEADS = {gold:{Fosterville:4.87},silver:{"San Jose":226,Ying:269},platinum:{"Waterval UG2":3.16,"Waterval Retrofit":4.33,"Lac des Iles":3.11,Zimplats:3.37,Impala:3.97,Marula:4.73,Mimosa:3.85,"Two Rivers":3.55},nickel:{Nova:1.67,Forrestania:2.52,Savannah:1.08},zinc:{Rosebery:6.49,"Dugald River":10.3,Garpenberg:3.4,Tara:5.1,"Lucky Friday":4.01,Ying:1.68,"Neves-Corvo":7.88,"Cerro Lindo":1.57,"El Porvenir":2.82,Atacocha:0.89,"Rampura Agucha":12.2,Kayad:8.7,"Rajpura Dariba":5.15,"Sindesar Khurd":3.75,Zawar:2.46,"Black Mountain":2.5,"Red Dog":20.8,Polaris:13.3,Louvicourt:1.41,"Empire State":8.3,Sasa:3.29,Perkoa:14.9,"Rosh Pinah":7.4,Caribou:5.6,Santander:5.1},lead:{Rosebery:[2.79,6.5],"Dugald River":[1.83,10.3],Garpenberg:[1.46,3.4],Tara:[1.1,5.1],"Lucky Friday":[7.6,4],Ying:[2.72,0],"Cerro Lindo":[0.31,1.57],"El Porvenir":[1.05,2.82],Atacocha:[0.93,0.88],"Rampura Agucha":[1.7,12.2],Kayad:[1.1,8.7],"Rajpura Dariba":[1.2,5.15],"Sindesar Khurd":[2.1,3.75],Zawar:[1.97,2.46],"Black Mountain":[3.15,2.5],"Red Dog":[5.1,20.8],Polaris:[3.6,13.3],Sasa:[3.77,3.29]},coal:{"Pennsylvania washery":29.1,"Moss No. 3, Virginia":31.2,"Wemco plant, Virginia Tech":30.4,"Poorly floating coal, Virginia Tech":42.9,"Jharia washery, India":25.9,"Kanawha Eagle, West Virginia":51.5,"Rydultowy, Poland":24}}, sites = ore => HEADS[ore] || {};
   // Lead that sits with a lot of zinc is finer grained and harder to recover. zn: zinc in the ore, zr: the usual zinc for each unit of lead, za: strength of the effect
   const ZN = (F, f, h) => F.za && Number.isFinite(f.zn) ? ((f.zn / h + 0.2) / (F.zr + 0.2)) ** F.za : 1;
   /* Coal, fitted to published washery tests. kc: rate of clean coal, en: fine waste carried by the froth water, lb: share of middlings, mid: their rate */
@@ -292,7 +292,9 @@ const Plant = (() => {
     "Moss No. 3, Virginia":{kc:4.064,en:2.762,lb:0.1485,mid:0.0000448},
     "Wemco plant, Virginia Tech":{kc:5.571,en:1.873,lb:0.1161,mid:0.00004461},
     "Poorly floating coal, Virginia Tech":{kc:0.1884,en:5.269,lb:0.2147,mid:0.00003757},
-    "Jharia washery, India":{kc:0.3846,en:24.89,lb:0.2946,mid:0.00003494}}};
+    "Jharia washery, India":{kc:0.3846,en:24.89,lb:0.2946,mid:0.00003494},
+    "Kanawha Eagle, West Virginia":{kc:0.9762,en:6.569,lb:0.2068,mid:0.00003821},
+    "Rydultowy, Poland":{kc:1.877,en:8.774,lb:0.2263,mid:0.00004443}}};
   let HD = 1, HS = 1; const G00 = {}, BASE = {};
   function oreFor(o, f) {
     HD = HS = 1; if (o.coal) { const q = WASH.sites[f.site] || WASH; CAL.coal = q.kc; o.en = q.en; o.lib[2] = q.lb; o.P[1] = q.mid; return; }
@@ -321,16 +323,31 @@ const Plant = (() => {
     nickel:{k:0.0004072,py:0.00002749,lk:1.061,s:0.1473,tl:0.2343,ga:0,gt:1,h0:1.8,sites:{Nova:{k:0.0006568,py:0.00001803,lk:1.815,s:0.2245},
     Forrestania:{k:0.0004128,py:0.00002826,lk:1.086,s:0.185},
     Savannah:{k:0.0004051,py:0.00003134,lk:1.065,s:0.159}}},
-    zinc:{k:0.0002212,py:0.000002363,lk:0.6572,s:0.1274,tl:0.2236,ga:0,gt:1,h0:5.5,sites:{Rosebery:{k:0.0002073,py:0.000002334,lk:0.616,s:0.1202},
-    "Dugald River":{k:0.0003414,py:0.000002437,lk:0.9006,s:0.09503},
-    Garpenberg:{k:0.0002162,py:0.000002352,lk:0.6941,s:0.02556},
-    Tara:{k:0.0002488,py:0.000002396,lk:0.568,s:0.03011},
-    "Lucky Friday":{k:0.0001938,py:0.000002302,lk:0.5842,s:0.1932},
-    Ying:{k:0.0001692,py:0.000002031,lk:0.5059,s:0.2359},
-    "Neves-Corvo":{k:0.0003193,py:0.000002434,lk:1.037,s:0.2704},
-    "Cerro Lindo":{k:0.0001614,py:0.000001735,lk:0.4258,s:0.07517},
-    "El Porvenir":{k:0.0002368,py:0.000002418,lk:0.6823,s:0.0893},
-    Atacocha:{k:0.0001763,py:0.000001598,lk:0.514,s:0.1453}}},
+    zinc:{k:0.0001286,py:0.000002384,lk:0.9478,s:0.07014,tl:0.4107,ga:0,gt:1,h0:5.5,sites:{Rosebery:{k:0.0001381,py:0.000002401,lk:0.9982,s:0.08844},
+    "Dugald River":{k:0.0002597,py:0.000002469,lk:1.497,s:0.06672},
+    Garpenberg:{k:0.0001628,py:0.000002472,lk:0.648,s:0.01377},
+    Tara:{k:0.000165,py:0.000002458,lk:0.6253,s:0.01643},
+    "Lucky Friday":{k:0.0001253,py:0.000002409,lk:0.9527,s:0.1452},
+    Ying:{k:0.0001024,py:0.000002077,lk:0.8168,s:0.1471},
+    "Neves-Corvo":{k:0.000255,py:0.000002468,lk:1.598,s:0.2543},
+    "Cerro Lindo":{k:0.0001079,py:0.000001793,lk:0.5773,s:0.03393},
+    "El Porvenir":{k:0.0001629,py:0.000002639,lk:1.024,s:0.04324},
+    Atacocha:{k:0.000106,py:0.000001677,lk:0.7563,s:0.06798},
+    "Rampura Agucha":{k:0.0001434,py:0.00000238,lk:0.9343,s:0.07349},
+    Kayad:{k:0.0001565,py:0.000002422,lk:0.7271,s:0.02367},
+    "Rajpura Dariba":{k:0.0001243,py:0.000002379,lk:0.9804,s:0.101},
+    "Sindesar Khurd":{k:0.00014,py:0.000002412,lk:0.8398,s:0.03545},
+    Zawar:{k:0.0001277,py:0.000002379,lk:0.9526,s:0.08022},
+    "Black Mountain":{k:0.0001237,py:0.000002379,lk:1.014,s:0.1236},
+    "Red Dog":{k:0.0001582,py:0.000002377,lk:0.9344,s:0.2058},
+    Polaris:{k:0.0001881,py:0.000002439,lk:0.5494,s:0.01309},
+    Louvicourt:{k:0.0001294,py:0.000002386,lk:0.9303,s:0.06662},
+    "Empire State":{k:0.0001527,py:0.000002334,lk:0.4231,s:0.01546},
+    Sasa:{k:0.0001472,py:0.000002565,lk:1.067,s:0.06564},
+    Perkoa:{k:0.0001409,py:0.000002397,lk:0.86,s:0.04205},
+    "Rosh Pinah":{k:0.0001184,py:0.000002379,lk:0.9903,s:0.1118},
+    Caribou:{k:0.0001227,py:0.000002378,lk:0.9868,s:0.1661},
+    Santander:{k:0.0001312,py:0.000002395,lk:0.9184,s:0.05306}}},
     lead:{k:0.0005456,py:0.000002043,lk:0.8991,s:0.3712,tl:0.21,ga:0,gt:1,za:0.4902,zr:1.75,h0:2,sites:{Rosebery:{k:0.0004523,py:0.000001993,lk:0.6683,s:0.354},
     "Dugald River":{k:0.0005083,py:0.000001863,lk:0.5142,s:0.3793},
     Garpenberg:{k:0.0005483,py:0.000002033,lk:0.8936,s:0.3325},
@@ -339,7 +356,16 @@ const Plant = (() => {
     Ying:{k:0.0006872,py:0.0000127,lk:3.626,s:0.3067},
     "Cerro Lindo":{k:0.0005945,py:0.000001272,lk:0.3327,s:0.3712},
     "El Porvenir":{k:0.000596,py:0.000001876,lk:1.118,s:0.3487},
-    Atacocha:{k:0.0005901,py:0.000004418,lk:1.219,s:0.395}}}};
+    Atacocha:{k:0.0005901,py:0.000004418,lk:1.219,s:0.395},
+    "Rampura Agucha":{k:0.0004216,py:0.000002021,lk:0.8591,s:0.3593},
+    Kayad:{k:0.000642,py:0.000002032,lk:0.8468,s:0.3712},
+    "Rajpura Dariba":{k:0.0005604,py:0.000002045,lk:0.9016,s:0.4265},
+    "Sindesar Khurd":{k:0.000576,py:0.000002048,lk:0.9019,s:0.2515},
+    Zawar:{k:0.0005414,py:0.000002041,lk:0.9022,s:0.3974},
+    "Black Mountain":{k:0.000524,py:0.000002031,lk:0.8804,s:0.3557},
+    "Red Dog":{k:0.0005386,py:0.000002016,lk:0.8017,s:0.7542},
+    Polaris:{k:0.0005362,py:0.000002017,lk:0.9294,s:0.1079},
+    Sasa:{k:0.0005661,py:0.000002014,lk:0.7429,s:0.1595}}}};
   for (const id in FITS) FF[id] = { ...FF.copper, ...FITS[id], ref: { collector: M.ORES[id].vars.collector.base, ph: (M.ORES[id].vars.ph || {}).base || 10.2, p80: M.ORES[id].vars.p80.base } };
   const pyr = (f, o) => FF[o.id] && Number.isFinite(f.pyr) ? cl(f.pyr, 0, 80) / 100 : o.cf;          // contaminant share of the feed
   /* Metal in each size, t/h. In all six copper surveys that report it, grains coarser than about 100 µm carry less metal than their weight, close to size to the power -0.6. Other ores: even. */

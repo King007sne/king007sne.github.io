@@ -21,6 +21,10 @@ OUT = os.environ.get("FIT_OUT", os.path.join(HERE, "results"))
 PRECIOUS = ("gold", "silver", "platinum")
 H0 = dict(zinc=5.5, lead=2, nickel=1.8, gold=4, silver=225, platinum=3.6)
 START = dict(zinc=(3.4e-4, 1e-5), lead=(4.2e-4, 5.3e-6), nickel=(4.2e-4, 2.5e-5), gold=(3e-4, 1.2e-5), silver=(3.8e-4, 1e-5), platinum=(3.3e-4, 6e-6))
+# Plants kept out of the shared numbers. They are only matched one by one, and the shared numbers are tested on them.
+# Lead: with these nine in the fit, the miss on plants left out rose from 6.1 to 6.8 points.
+# Coal: with these two in the fit it fell by only half a point, and one washery needed a share of middlings above 1.
+HOLD = dict(lead=("Rampura Agucha", "Kayad", "Rajpura Dariba", "Sindesar Khurd", "Zawar", "Black Mountain", "Red Dog", "Polaris", "Sasa"), coal=("Kanawha Eagle, West Virginia", "Rydultowy, Poland"))
 ZR = 1.75  # usual zinc for each unit of lead
 
 
@@ -92,11 +96,12 @@ class Fit:
         return full(s.x)
 
     def everything(self, pool):
-        rows = self.rows; every = lambda s: [r for r in rows if r["site"] == s]; no = np.zeros(len(self.names))
-        x0 = self.solve(rows, self.mean.copy(), self.mean, self.sd, True); jobs = {}
+        rows = self.rows; every = lambda s: [r for r in rows if r["site"] == s]; held = HOLD.get(self.ore, ()); base = [r for r in rows if r["site"] not in held]
+        x0 = self.solve(base, self.mean.copy(), self.mean, self.sd, True); jobs = {}
         for s in self.sites:
             rs = every(s); jobs["site", s] = pool.submit(self.solve, rs, x0, x0, self.site_sd, False)
-            if len(self.sites) > 1: jobs["out", s] = pool.submit(lambda s=s: self.model(self.solve([r for r in rows if r["site"] != s], x0, self.mean, self.sd, True), every(s)))
+            if s in held: jobs["out", s] = pool.submit(self.model, x0, rs)
+            elif len(self.sites) > 1: jobs["out", s] = pool.submit(lambda s=s: self.model(self.solve([r for r in base if r["site"] != s], x0, self.mean, self.sd, True), every(s)))
             if len(rs) >= 4:
                 for f in range(4):
                     a, b = [r for i, r in enumerate(rs) if i % 4 != f], [r for i, r in enumerate(rs) if i % 4 == f]
