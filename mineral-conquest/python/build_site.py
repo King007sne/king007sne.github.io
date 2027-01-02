@@ -68,7 +68,7 @@ def folder():
         for p in site.iterdir():          # keep the Git history
             if p.name != ".git":
                 shutil.rmtree(p) if p.is_dir() else p.unlink()
-    keep = [p for e in ("*.html", "*.js", "*.css", "*.webp") for p in ROOT.glob(e) if p.name != "cv-public.html"] + list((ROOT / "img").glob("*.webp")) + list((ROOT / "r3d").glob("*.webp")) + list((ROOT / "blender").glob("*.py")) + list((ROOT / "pyodide").iterdir())
+    keep = [p for e in ("*.html", "*.js", "*.css", "*.webp") for p in ROOT.glob(e) if p.name != "cv-public.html"] + list((ROOT / "img").glob("*.webp")) + list((ROOT / "r3d").glob("*.webp")) + list((ROOT / "ores").glob("*.webp")) + list((ROOT / "blender").glob("*.py")) + list((ROOT / "pyodide").iterdir())
     keep += [p for p in (ROOT / "python").rglob("*") if p.suffix in (".py", ".js", ".txt", ".json") and "__pycache__" not in p.parts] + [ROOT / "README.md", ROOT / "LICENSE"]
     for p in keep:
         to = site / p.relative_to(ROOT)

@@ -64,4 +64,4 @@ The code was written with Claude, an AI model by Anthropic. Python in the browse
 
 ## The Blender pictures
 
-The machine pictures in `r3d/` and `img/plant.webp` were rendered in Blender from the same 3D models as the Machines page. `blender/studio.py` renders one machine, whole or cut open. `extras.py` builds the stockpiles, dams and tanks, `plant.py` builds the whole plant scene, and `pack.py` saves the pictures at web size. They show how the machines work and are not to scale with each other.
+The machine pictures in `r3d/` and `img/plant.webp` were rendered in Blender from the same 3D models as the Machines page. `blender/studio.py` renders one machine, whole or cut open. `extras.py` builds the stockpiles, dams and tanks, `plant.py` builds the whole plant scene, `ores.py` builds the ore specimens of the start screen (`ores/`), and `pack.py` saves the pictures at web size. They show how the machines work and are not to scale with each other.
